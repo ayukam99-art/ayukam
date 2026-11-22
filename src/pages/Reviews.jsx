@@ -61,22 +61,8 @@ const formatReviewDate = (dateString) => {
 };
 
 export default function Reviews() {
-  // Load reviews strictly from database / cache (filtering out any legacy dummy reviews)
-  const [reviews, setReviews] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Remove any legacy demo reviews so only genuine database reviews are displayed
-          return parsed.filter((r) => r && r.id && !String(r.id).startsWith('demo-'));
-        }
-      }
-    } catch (e) {
-      console.warn('Could not load stored reviews', e);
-    }
-    return [];
-  });
+  // Only genuine reviews loaded directly from database (no dummy/local storage data)
+  const [reviews, setReviews] = useState([]);
 
   // Exactly 3 Form Fields: Name, Stars, Review
   const [name, setName] = useState('');
@@ -92,18 +78,17 @@ export default function Reviews() {
 
   const containerRef = useRef(null);
 
-  // Sync reviews to localStorage whenever they change
-  useEffect(() => {
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(reviews));
-    } catch (e) {
-      console.warn('Could not save reviews to localStorage', e);
-    }
-  }, [reviews]);
-
-  // Fetch reviews directly from Supabase database on mount
+  // Fetch reviews directly from Supabase database on mount and purge any legacy dummy data
   useEffect(() => {
     let isMounted = true;
+
+    // Purge any legacy dummy/cached reviews from localStorage
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
 
     const fetchReviews = async () => {
       try {
@@ -119,6 +104,7 @@ export default function Reviews() {
 
           if (error) {
             console.warn('Supabase fetch notice:', error.message);
+            setReviews([]);
           } else if (data && Array.isArray(data)) {
             const cloudReviews = data.map((item) => ({
               id: String(item.id),
@@ -130,9 +116,13 @@ export default function Reviews() {
             }));
             setReviews(cloudReviews);
           }
+        } else {
+          if (!isMounted) return;
+          setReviews([]);
         }
       } catch (err) {
         console.warn('Failed to load reviews from database:', err);
+        if (isMounted) setReviews([]);
       } finally {
         if (isMounted) {
           setIsLoadingReviews(false);
@@ -254,54 +244,45 @@ export default function Reviews() {
     setIsSubmitting(true);
 
     try {
-      let savedToSupabase = false;
-
-      // 1. Attempt to insert directly into Supabase 'reviews' table
-      if (isSupabaseConfigured && supabase) {
-        const { data, error } = await supabase
-          .from('reviews')
-          .insert([
-            {
-              name: name.trim(),
-              stars: Number(stars),
-              review: review.trim(),
-              verified: true,
-            },
-          ])
-          .select();
-
-        if (error) {
-          console.error('Supabase review insert error:', error);
-          setErrors({
-            form: `Could not save to cloud database: ${error.message}. Saved to local backup.`,
-          });
-        } else if (data && data.length > 0) {
-          savedToSupabase = true;
-          const inserted = data[0];
-          const newCloudReview = {
-            id: String(inserted.id),
-            name: inserted.name,
-            stars: Number(inserted.stars),
-            review: inserted.review,
-            date: 'Just now',
-            verified: inserted.verified ?? true,
-          };
-          setReviews((prev) => [newCloudReview, ...prev.filter((r) => r.id !== newCloudReview.id)]);
-          setSuccessMessage(`Thank you, ${name.trim()}! Your review has been published.`);
-        }
+      if (!isSupabaseConfigured || !supabase) {
+        setErrors({
+          form: 'Database is not connected. Unable to save your review at this time.',
+        });
+        return;
       }
 
-      // 2. Fallback to local storage if Supabase credentials are not yet configured or on network fallback
-      if (!savedToSupabase) {
-        const newLocalReview = {
-          id: `review-${Date.now()}`,
-          name: name.trim(),
-          stars: Number(stars),
-          review: review.trim(),
+      // Insert directly into Supabase 'reviews' table
+      const { data, error } = await supabase
+        .from('reviews')
+        .insert([
+          {
+            name: name.trim(),
+            stars: Number(stars),
+            review: review.trim(),
+            verified: true,
+          },
+        ])
+        .select();
+
+      if (error) {
+        console.error('Supabase review insert error:', error);
+        setErrors({
+          form: `Could not save to database: ${error.message}. Please try again.`,
+        });
+        return;
+      }
+
+      if (data && data.length > 0) {
+        const inserted = data[0];
+        const newCloudReview = {
+          id: String(inserted.id),
+          name: inserted.name,
+          stars: Number(inserted.stars),
+          review: inserted.review,
           date: 'Just now',
-          verified: true,
+          verified: inserted.verified ?? true,
         };
-        setReviews((prev) => [newLocalReview, ...prev]);
+        setReviews((prev) => [newCloudReview, ...prev.filter((r) => r.id !== newCloudReview.id)]);
         setSuccessMessage(`Thank you, ${name.trim()}! Your review has been published.`);
       }
 
@@ -317,7 +298,7 @@ export default function Reviews() {
       }, 6000);
     } catch (err) {
       console.error('Submission error:', err);
-      setErrors({ form: 'An unexpected error occurred while saving your review. Please try again.' });
+      setErrors({ form: 'An unexpected error occurred while saving your review to the database. Please try again.' });
     } finally {
       setIsSubmitting(false);
     }
