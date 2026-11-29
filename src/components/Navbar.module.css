@@ -15,6 +15,12 @@
   box-shadow: 0 4px 16px rgba(20, 7, 13, 0.35);
 }
 
+.scrolled {
+  background-color: var(--color-primary);
+  box-shadow: 0 4px 16px rgba(20, 7, 13, 0.3);
+  border-bottom: 1px solid var(--color-secondary);
+}
+
 /* Scroll Progress Line Attached Directly Below the Navbar */
 .navProgressBar {
   position: absolute;
@@ -23,7 +29,7 @@
   right: 0;
   width: 100%;
   height: 2px;
-  background: var(--color-surface);
+  background: var(--color-secondary);
   pointer-events: none;
   z-index: 10;
 }
@@ -38,86 +44,21 @@
 /* Spacer ensuring page content starts cleanly below the fixed header */
 .navbarSpacer {
   width: 100%;
-  height: 112px;
+  height: 72px;
   pointer-events: none;
   visibility: hidden;
-}
-
-/* Top Utility Bar */
-.topBar {
-  background-color: var(--color-primary);
-  color: var(--color-text-light);
-  font-size: 0.78rem;
-  border-bottom: 1px solid var(--color-secondary);
-  padding: 0.42rem 0;
-  transition: all var(--transition-normal);
-}
-
-.scrolled .topBar {
-  padding: 0.25rem 0;
-}
-
-.topBarContainer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.topBarLocation {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--color-surface);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.topBarIcon {
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
-
-.topBarRight {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0;
-}
-
-.topBarLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--color-surface);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-.topBarLink:hover {
-  color: var(--color-accent);
-}
-
-.scrolled {
-  background-color: var(--color-primary);
-  box-shadow: 0 4px 16px rgba(20, 7, 13, 0.3);
-  border-bottom: 1px solid var(--color-secondary);
 }
 
 .navContainer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80px;
+  height: 72px;
   transition: height var(--transition-normal);
 }
 
 .scrolled .navContainer {
-  height: 68px;
+  height: 64px;
 }
 
 .brandLink {
@@ -126,28 +67,26 @@
   text-decoration: none;
   user-select: none;
   padding: 4px 0;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  transition: opacity var(--transition-fast);
 }
 
 .brandLink:hover {
-  transform: translateY(-1px);
   opacity: 0.92;
 }
 
 .brandLogoImg {
-  height: 44px;
+  height: 40px;
   width: auto;
-  max-width: 140px;
+  max-width: 135px;
   object-fit: contain;
   display: block;
-  transition: transform var(--transition-fast);
 }
 
 /* Nav Menu */
 .navMenu {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2vw, 2.2rem);
+  gap: clamp(1rem, 2.2vw, 2.4rem);
 }
 
 .navLink {
@@ -194,32 +133,6 @@
   gap: 1rem;
 }
 
-.systemStatusPill {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--color-secondary);
-  border: 1px solid var(--color-secondary);
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-sm);
-}
-
-.statusDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-  animation: pulseDot 2s infinite ease-in-out;
-}
-
-.statusLabel {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--color-text-light);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
 /* Call to Action Button */
 .ctaButton {
   display: inline-flex;
@@ -229,10 +142,10 @@
   color: var(--color-text-light);
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.65rem 1.35rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-secondary);
+  font-size: 0.88rem;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-accent);
   transition: all var(--transition-normal);
   text-decoration: none;
   white-space: nowrap;
@@ -245,21 +158,13 @@
   transform: translateY(-1px);
 }
 
-.ctaIcon {
-  transition: transform var(--transition-fast);
-}
-
-.ctaButton:hover .ctaIcon {
-  transform: translate(2px, -2px);
-}
-
 /* Hamburger toggle for mobile */
 .hamburgerBtn {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-sm);
   color: var(--color-text-light);
   background: var(--color-secondary);
@@ -267,6 +172,7 @@
   transition: background var(--transition-fast);
   flex-shrink: 0;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .hamburgerBtn:hover {
@@ -330,7 +236,6 @@
   margin-top: 0.5rem;
   padding: 1rem;
   background: var(--color-secondary);
-  border: 1px solid var(--color-secondary);
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
@@ -390,18 +295,6 @@
     display: none;
   }
 
-  .systemStatusPill {
-    display: none;
-  }
-
-  .topBarLocation {
-    display: none;
-  }
-
-  .topBarContainer {
-    justify-content: center;
-  }
-
   .hamburgerBtn {
     display: flex;
   }
@@ -412,21 +305,17 @@
 }
 
 @media (max-width: 600px) {
-  .topBar {
-    display: none;
-  }
-
   .navContainer {
-    height: 70px;
+    height: 64px;
   }
 
   .navbarSpacer {
-    height: 70px;
+    height: 64px;
   }
 
   .brandLogoImg {
-    height: 36px;
-    max-width: 115px;
+    height: 34px;
+    max-width: 110px;
   }
 
   .ctaButton {

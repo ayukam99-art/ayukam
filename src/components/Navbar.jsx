@@ -141,126 +141,95 @@ export default function Navbar() {
   return (
     <>
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ''} ${scrollDirection === 'up' && scrolled ? styles.scrollingUp : ''}`}>
-        {/* Top Utility Contact Bar */}
-      <div className={styles.topBar}>
-        <div className={`container ${styles.topBarContainer}`}>
-          <div className={styles.topBarLocation}>
-            <MapPin size={13} className={styles.topBarIcon} />
-            <span>Opp. Rajgurunagar Sahakari Bank, Rajgurunagar, Khed, Pune, Maharashtra – 410505</span>
-          </div>
-          <div className={styles.topBarRight}>
-            <a href="mailto:ayukam99@gmail.com" className={styles.topBarLink}>
-              <Mail size={13} className={styles.topBarIcon} />
-              <span>ayukam99@gmail.com</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div className={`container ${styles.navContainer}`}>
-        {/* Brand Logo & Name: Ayukam Digital */}
-        <Link
-          to="/"
-          className={styles.brandLink}
-          aria-label="Ayukam Digital Home"
-          onClick={(e) => handleSectionClick(e, 'home')}
-        >
-          <img
-            src="/logo.png"
-            alt="Ayukam Digital"
-            className={styles.brandLogoImg}
-          />
-        </Link>
-
-        {/* Desktop Navigation Links matching exact requested terms:
-            Home | Services | About Us | Contact */}
-        <nav className={styles.navMenu} aria-label="Main Navigation">
+        <div className={`container ${styles.navContainer}`}>
+          {/* Brand Logo: Ayukam Digital */}
           <Link
             to="/"
+            className={styles.brandLink}
+            aria-label="Ayukam Digital Home"
             onClick={(e) => handleSectionClick(e, 'home')}
-            className={`${styles.navLink} ${
-              location.pathname === '/' && activeSection === 'home'
-                ? styles.activeNavLink
-                : ''
-            }`}
           >
-            Home
+            <img
+              src="/logo.png"
+              alt="Ayukam Digital"
+              className={styles.brandLogoImg}
+            />
           </Link>
-          <Link
-            to="/services"
-            onClick={(e) => handleSectionClick(e, 'services')}
-            className={`${styles.navLink} ${
-              location.pathname === '/services' || (location.pathname === '/' && activeSection === 'services')
-                ? styles.activeNavLink
-                : ''
-            }`}
-          >
-            Services
-          </Link>
-          <Link
-            to="/#about-us"
-            onClick={(e) => handleSectionClick(e, 'about-us')}
-            className={`${styles.navLink} ${
-              location.pathname === '/about' || (location.pathname === '/' && activeSection === 'about-us')
-                ? styles.activeNavLink
-                : ''
-            }`}
-          >
-            About Us
-          </Link>
-          <Link
-            to="/reviews"
-            onClick={closeDrawer}
-            className={`${styles.navLink} ${
-              location.pathname === '/reviews' ? styles.activeNavLink : ''
-            }`}
-          >
-            Reviews
-          </Link>
-          <Link
-            to="/terms"
-            onClick={closeDrawer}
-            className={`${styles.navLink} ${
-              location.pathname.startsWith('/terms') ? styles.activeNavLink : ''
-            }`}
-          >
-            Terms &amp; Conditions
-          </Link>
-          <Link
-            to="/contact"
-            onClick={closeDrawer}
-            className={`${styles.navLink} ${
-              location.pathname === '/contact' ? styles.activeNavLink : ''
-            }`}
-          >
-            Contact
-          </Link>
-        </nav>
 
-        {/* Action Button & Status Pill */}
-        <div className={styles.actions}>
-          <div className={styles.systemStatusPill} title="Fast Website Development">
-            <span className={styles.statusDot} />
-            <span className={styles.statusLabel}>Fast Websites</span>
+          {/* Desktop Navigation Links */}
+          <nav className={styles.navMenu} aria-label="Main Navigation">
+            <Link
+              to="/"
+              onClick={(e) => handleSectionClick(e, 'home')}
+              className={`${styles.navLink} ${
+                location.pathname === '/' && activeSection === 'home'
+                  ? styles.activeNavLink
+                  : ''
+              }`}
+            >
+              Home
+            </Link>
+            <Link
+              to="/services"
+              onClick={(e) => handleSectionClick(e, 'services')}
+              className={`${styles.navLink} ${
+                location.pathname === '/services' || (location.pathname === '/' && activeSection === 'services')
+                  ? styles.activeNavLink
+                  : ''
+              }`}
+            >
+              Services
+            </Link>
+            <Link
+              to="/#about-us"
+              onClick={(e) => handleSectionClick(e, 'about-us')}
+              className={`${styles.navLink} ${
+                location.pathname === '/about' || (location.pathname === '/' && activeSection === 'about-us')
+                  ? styles.activeNavLink
+                  : ''
+              }`}
+            >
+              About Us
+            </Link>
+            <Link
+              to="/our-work"
+              onClick={closeDrawer}
+              className={`${styles.navLink} ${
+                ['/our-work', '/work', '/gallery'].includes(location.pathname) ? styles.activeNavLink : ''
+              }`}
+            >
+              Our Work
+            </Link>
+            <Link
+              to="/contact"
+              onClick={closeDrawer}
+              className={`${styles.navLink} ${
+                location.pathname === '/contact' ? styles.activeNavLink : ''
+              }`}
+            >
+              Contact
+            </Link>
+          </nav>
+
+          {/* Action Button & Mobile Hamburger */}
+          <div className={styles.actions}>
+            <Link to="/contact" className={styles.ctaButton} id="nav-get-website-cta">
+              <span>Get a Website →</span>
+            </Link>
+
+            {/* Mobile Hamburger Button */}
+            <button
+              className={styles.hamburgerBtn}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
           </div>
-
-          <Link to="/contact" className={styles.ctaButton} id="nav-get-website-cta">
-            <span>Get a Website →</span>
-          </Link>
-
-          {/* Mobile Hamburger Button */}
-          <button
-            className={styles.hamburgerBtn}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
         </div>
-      </div>
 
-      {/* Mobile Drawer */}
+        {/* Mobile Drawer */}
       <div
         className={`${styles.mobileDrawer} ${
           mobileMenuOpen ? styles.mobileDrawerOpen : ''
@@ -301,22 +270,13 @@ export default function Navbar() {
             About Us
           </Link>
           <Link
-            to="/reviews"
+            to="/our-work"
             onClick={closeDrawer}
             className={`${styles.mobileNavLink} ${
-              location.pathname === '/reviews' ? styles.mobileActive : ''
+              ['/our-work', '/work', '/gallery'].includes(location.pathname) ? styles.mobileActive : ''
             }`}
           >
-            Reviews
-          </Link>
-          <Link
-            to="/terms"
-            onClick={closeDrawer}
-            className={`${styles.mobileNavLink} ${
-              location.pathname.startsWith('/terms') ? styles.mobileActive : ''
-            }`}
-          >
-            Terms &amp; Conditions
+            Our Work
           </Link>
           <Link
             to="/contact"

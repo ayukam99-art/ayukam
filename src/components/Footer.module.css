@@ -31,62 +31,7 @@
   font-size: 0.9rem;
   line-height: 1.65;
   color: var(--color-surface);
-  max-width: 380px;
-}
-
-.statusBox {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: var(--color-secondary);
-  border: 1px solid var(--color-secondary);
-  border-radius: var(--radius-sm);
-  padding: 0.85rem 1rem;
-  max-width: 380px;
-}
-
-.statusIconPill {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-xs);
-  background: var(--color-primary);
-  border: 1px solid var(--color-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.statusShieldIcon {
-  color: var(--color-accent);
-}
-
-.statusLiveDot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-}
-
-.statusText {
-  display: flex;
-  flex-direction: column;
-}
-
-.statusTitle {
-  font-family: var(--font-display);
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--color-text-light);
-}
-
-.statusSub {
-  font-size: 0.72rem;
-  color: var(--color-surface);
+  max-width: 340px;
 }
 
 .linksCol {
@@ -110,7 +55,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 24px;
+  width: 20px;
   height: 2px;
   background: var(--color-accent);
 }
@@ -179,66 +124,6 @@
   color: var(--color-accent);
 }
 
-.ctaMiniBox {
-  margin-top: 0.5rem;
-  background: var(--color-secondary);
-  border: 1px solid var(--color-secondary);
-  padding: 0.75rem 0.85rem;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.ctaMiniHeader {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.ctaMiniIconBox {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-xs);
-  background: var(--color-primary);
-  border: 1px solid var(--color-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.ctaMiniIcon {
-  color: var(--color-accent);
-}
-
-.ctaMiniLabel {
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  color: var(--color-text-light);
-  font-weight: 600;
-}
-
-.ctaMiniBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: var(--color-accent);
-  color: var(--color-primary);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-xs);
-  transition: all var(--transition-fast);
-}
-
-.ctaMiniBtn:hover {
-  background: var(--color-background);
-  color: var(--color-primary);
-}
-
 /* Sub-Footer */
 .subFooter {
   border-top: 1px solid var(--color-secondary);
@@ -277,62 +162,6 @@
   text-decoration: underline;
 }
 
-.paletteBadge {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: var(--color-secondary);
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-secondary);
-}
-
-.swatchPrimary {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #280E1B;
-  border: 1px solid #61283C;
-}
-
-.swatchSecondary {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #61283C;
-  border: 1px solid #E8D6C5;
-}
-
-.swatchAccent {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #B99162;
-  border: 1px solid #280E1B;
-}
-
-.swatchSecBg {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #E8D6C5;
-  border: 1px solid #280E1B;
-}
-
-.swatchBase {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #FAF4ED;
-  border: 1px solid #280E1B;
-}
-
-.paletteLabel {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--color-text-light);
-}
-
 @media (max-width: 960px) {
   .footerContainer {
     grid-template-columns: 1fr 1fr;
@@ -352,8 +181,7 @@
     padding-bottom: 2.5rem;
   }
 
-  .brandMission,
-  .statusBox {
+  .brandMission {
     max-width: 100%;
   }
 

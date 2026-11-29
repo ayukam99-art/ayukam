@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Our Work Page Module Styles
+   Imperial Burgundy Palette:
+   Primary: #280E1B | Secondary: #61283C | Accent: #B99162 | Surface: #E8D6C5 | Background: #FAF4ED
+   ========================================================================== */
+
+.workPage {
+  min-height: 100vh;
+  background-color: var(--color-background);
+  padding-bottom: 5rem;
+}
+
+/* ================= 1. PAGE HERO HEADER ================= */
+.heroSection {
+  padding: 5.5rem 0 3.5rem;
+  background-color: var(--color-primary);
+  border-bottom: 1px solid var(--color-secondary);
+}
+
+.heroContent {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.badgePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.95rem;
+  background: var(--color-secondary);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-background);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 1.25rem;
+}
+
+.badgeIcon {
+  color: var(--color-accent);
+}
+
+.heroTitle {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 800;
+  color: var(--color-background);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 1.1rem;
+}
+
+.accentText {
+  color: var(--color-accent);
+  position: relative;
+  display: inline-block;
+}
+
+.heroSubtitle {
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  color: var(--color-surface);
+  line-height: 1.65;
+  max-width: 680px;
+  margin-bottom: 2rem;
+}
+
+.featurePillsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.miniPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-surface);
+  background: rgba(97, 40, 60, 0.45);
+  border: 1px solid rgba(185, 145, 98, 0.35);
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+}
+
+.checkIcon {
+  color: var(--color-accent);
+}
+
+/* Wrappers */
+.galleryWrapper {
+  background-color: var(--color-background);
+}
+
+.reviewsWrapper {
+  background-color: var(--color-background);
+}
+
+/* ================= 4. CTA SECTION ================= */
+.ctaSection {
+  padding: 3rem 0;
+}
+
+.ctaCard {
+  background: var(--color-primary);
+  border: 1px solid var(--color-secondary);
+  border-radius: 20px;
+  padding: 3.5rem 2.5rem;
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(40, 14, 27, 0.25);
+}
+
+.ctaInner {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.ctaHeading {
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-weight: 800;
+  color: var(--color-background);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.9rem;
+  line-height: 1.25;
+}
+
+.ctaText {
+  font-size: 1.05rem;
+  color: var(--color-surface);
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.ctaBtnRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.ctaPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.85rem 1.85rem;
+  border-radius: var(--radius-full);
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.ctaPrimaryBtn:hover {
+  background-color: var(--color-surface);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(185, 145, 98, 0.3);
+}
+
+.ctaPhoneBtn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.85rem 1.4rem;
+  border: 1px solid var(--color-secondary);
+  border-radius: var(--radius-full);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.ctaPhoneBtn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-background);
+}
+
+/* ================= 5. MOBILE & TABLET RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .heroSection {
+    padding: 4.5rem 0 2.75rem;
+  }
+
+  .ctaCard {
+    padding: 3rem 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .workPage {
+    padding-bottom: 3.5rem;
+  }
+
+  .heroSection {
+    padding: 3.25rem 0 2.25rem;
+  }
+
+  .heroTitle {
+    font-size: clamp(2rem, 7.5vw, 2.75rem);
+    margin-bottom: 0.85rem;
+  }
+
+  .heroSubtitle {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+
+  .featurePillsRow {
+    gap: 0.5rem;
+  }
+
+  .miniPill {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.65rem;
+  }
+
+  .ctaSection {
+    padding: 2rem 0;
+  }
+
+  .ctaCard {
+    padding: 2.25rem 1.25rem;
+    border-radius: 16px;
+  }
+
+  .ctaHeading {
+    font-size: 1.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .ctaText {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+
+  .ctaBtnRow {
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+  }
+
+  .ctaPrimaryBtn,
+  .ctaPhoneBtn {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+

@@ -3,7 +3,6 @@ import { ArrowUp } from 'lucide-react';
 import styles from './ScrollController.module.css';
 
 export default function ScrollController() {
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -13,16 +12,7 @@ export default function ScrollController() {
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-          const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-          
-          if (scrollHeight > 0) {
-            const progress = Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100));
-            setScrollProgress(progress);
-          } else {
-            setScrollProgress(0);
-          }
-
-          setIsVisible(scrollTop > 240);
+          setIsVisible(scrollTop > 350);
           ticking = false;
         });
         ticking = true;
@@ -48,14 +38,9 @@ export default function ScrollController() {
       onClick={scrollToTop}
       className={`${styles.scrollTopBtn} ${isVisible ? styles.scrollTopBtnVisible : ''}`}
       aria-label="Scroll to top of page"
-      title="Scroll to top"
+      title="Back to top"
     >
-      <div className={styles.iconWrapper}>
-        <ArrowUp size={16} />
-      </div>
-      <span className={styles.btnLabel}>Top</span>
-      <span className={styles.percentBadge}>{Math.round(scrollProgress)}%</span>
+      <ArrowUp size={18} />
     </button>
   );
 }
-

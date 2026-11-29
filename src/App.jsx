@@ -7,7 +7,7 @@ import ScrollController from './components/ScrollController';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import Contact from './pages/Contact';
-import Reviews from './pages/Reviews';
+import OurWork from './pages/OurWork';
 import Terms from './pages/Terms';
 import './App.css';
 
@@ -23,7 +23,10 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<Home />} />
             <Route path="/services" element={<Services />} />
-            <Route path="/reviews" element={<Reviews />} />
+            <Route path="/our-work" element={<OurWork />} />
+            <Route path="/work" element={<OurWork />} />
+            <Route path="/gallery" element={<OurWork />} />
+            <Route path="/reviews" element={<Navigate to="/our-work#client-reviews" replace />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/terms-and-conditions" element={<Terms />} />

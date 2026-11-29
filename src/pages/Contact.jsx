@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import confetti from 'canvas-confetti';
 import gsap from 'gsap';
@@ -30,9 +30,6 @@ const getSubmissionTimestamp = () => {
 };
 
 export default function Contact() {
-  const [searchParams] = useSearchParams();
-  const preselectedType = searchParams.get('type') || '';
-
   const [submissionState, setSubmissionState] = useState({
     status: 'idle', // 'idle' | 'loading' | 'success' | 'error'
     message: '',
@@ -42,7 +39,6 @@ export default function Contact() {
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
     formState: { errors },
   } = useForm({
@@ -50,73 +46,8 @@ export default function Contact() {
       businessName: '',
       contactEmail: '',
       phoneNumber: '',
-      businessType: '',
-      projectGoals: '',
     },
   });
-
-  // Pre-fill businessType if navigated from archetype card
-  useEffect(() => {
-    if (preselectedType) {
-      // Map short keys or exact strings
-      const lower = preselectedType.toLowerCase();
-      let matched = 'Other Commercial Business';
-      if (
-        lower.includes('food') ||
-        lower.includes('hospitality') ||
-        lower.includes('cafe') ||
-        lower.includes('restaurant') ||
-        lower.includes('hotel') ||
-        lower.includes('bakery')
-      ) {
-        matched = '01. Food & Hospitality (Cafes, Restaurants, Hotels, Bakeries)';
-      } else if (
-        lower.includes('retail') ||
-        lower.includes('commerce') ||
-        lower.includes('clothing') ||
-        lower.includes('cosmetic') ||
-        lower.includes('grocery') ||
-        lower.includes('jewel') ||
-        lower.includes('shop')
-      ) {
-        matched = '02. Retail & E-commerce (Clothing, Cosmetics, Grocery, Jewellery)';
-      } else if (
-        lower.includes('professional') ||
-        lower.includes('service') ||
-        lower.includes('salon') ||
-        lower.includes('repair') ||
-        lower.includes('cleaning') ||
-        lower.includes('consult')
-      ) {
-        matched = '03. Professional & Local Services (Salons, Repair, Cleaning, Consulting)';
-      } else if (
-        lower.includes('student') ||
-        lower.includes('graduate') ||
-        lower.includes('portfolio') ||
-        lower.includes('resume') ||
-        lower.includes('academic')
-      ) {
-        matched = '04. Students & Fresh Graduates (Portfolios, Resumes, Capstones, Academics)';
-      } else if (
-        lower.includes('interior') ||
-        lower.includes('modular') ||
-        lower.includes('kitchen') ||
-        lower.includes('decor') ||
-        lower.includes('renovation')
-      ) {
-        matched = '05. Interior Designers & Modular Kitchens (Modular Kitchens, Living Spaces, 3D Walkthroughs, Renovation)';
-      } else if (
-        lower.includes('photograph') ||
-        lower.includes('wedding') ||
-        lower.includes('studio') ||
-        lower.includes('shoot') ||
-        lower.includes('film')
-      ) {
-        matched = '06. Wedding Photographers & Studios (Weddings, Pre-Wedding Films, Destination, Portraiture)';
-      }
-      setValue('businessType', matched);
-    }
-  }, [preselectedType, setValue]);
 
   const onSubmit = async (data) => {
     setSubmissionState({
@@ -138,15 +69,13 @@ export default function Contact() {
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `New Client Inquiry: ${data.businessName} (${data.businessType}) - Ayukam`,
+          _subject: `New Client Inquiry: ${data.businessName} - Ayukam`,
           _replyto: data.contactEmail,
           _template: 'table',
           _captcha: 'false',
           'Client / Business Name': data.businessName,
           'Contact Email': data.contactEmail,
           'Phone / WhatsApp': data.phoneNumber || 'Not provided',
-          'Business Category': data.businessType,
-          'Project Goals & Requirements': data.projectGoals,
           'Submission Timestamp': getSubmissionTimestamp(),
           'Destination Inbox': RECIPIENT_EMAIL,
         }),
@@ -172,15 +101,11 @@ export default function Contact() {
   };
 
   const onInvalid = (fieldErrors) => {
-    let errorMsg = 'Please complete all required fields before transmitting.';
+    let errorMsg = 'Please complete all required fields before submitting.';
     if (fieldErrors.businessName) {
       errorMsg = fieldErrors.businessName.message || 'Please enter your name or business name.';
     } else if (fieldErrors.contactEmail) {
       errorMsg = fieldErrors.contactEmail.message || 'Please enter a valid email address.';
-    } else if (fieldErrors.businessType) {
-      errorMsg = 'Please select your business category.';
-    } else if (fieldErrors.projectGoals) {
-      errorMsg = fieldErrors.projectGoals.message || 'Please provide at least 10 characters for your project goals.';
     }
 
     setSubmissionState({
@@ -304,52 +229,52 @@ export default function Contact() {
         </div>
 
         <div className={styles.gridContainer}>
-          {/* Left Column: Studio Command & Small Business Reassurance */}
+          {/* Left Column: Studio Information & Direct Contact */}
           <div className={styles.infoColumn}>
             <div className={styles.headerBox}>
-              <div className={styles.subTag}>Ayukam Client Inquiry</div>
+              <div className={styles.subTag}>Get In Touch</div>
               <h1 className={styles.pageTitle}>
-                Get Your <span className={styles.amberText}>Custom Website</span> Built
+                Let's Build Your <span className={styles.amberText}>Website</span>
               </h1>
               <p className={styles.pageSubtitle}>
-                Tell us about your business across Food &amp; Hospitality, Retail &amp; E-commerce, or Professional Services. We will create a custom website proposal and consultation within 24 hours.
+                Tell us about your business and goals. We'll review your requirements and provide a custom proposal within 24 hours.
               </p>
             </div>
 
-            {/* Why Small Businesses Trust Ayukam */}
+            {/* Clean Value Highlights */}
             <div className={styles.guaranteeCards}>
               <div className={styles.guaranteeCard}>
                 <div className={styles.gIconBox}>
-                  <ShieldCheck size={20} />
+                  <ShieldCheck size={18} />
                 </div>
                 <div>
-                  <h4 className={styles.gTitle}>Zero Obligation Audit</h4>
+                  <h4 className={styles.gTitle}>Zero Obligation Consultation</h4>
                   <p className={styles.gDesc}>
-                    Receive a free mobile performance, Google Maps local ranking, and user journey review before committing.
+                    Receive a tailored website layout and scope review before committing.
                   </p>
                 </div>
               </div>
 
               <div className={styles.guaranteeCard}>
                 <div className={styles.gIconBox}>
-                  <CalendarCheck size={20} />
+                  <CalendarCheck size={18} />
                 </div>
                 <div>
                   <h4 className={styles.gTitle}>14-Day Delivery Sprint</h4>
                   <p className={styles.gDesc}>
-                    From design confirmation to live production website launch with custom domain and booking workflows.
+                    Fast turnaround from approved design to live production launch.
                   </p>
                 </div>
               </div>
 
               <div className={styles.guaranteeCard}>
                 <div className={styles.gIconBox}>
-                  <PhoneCall size={20} />
+                  <PhoneCall size={18} />
                 </div>
                 <div>
-                  <h4 className={styles.gTitle}>Direct Lead Dispatch</h4>
+                  <h4 className={styles.gTitle}>Direct Lead Funnels</h4>
                   <p className={styles.gDesc}>
-                    Inquiries and customer orders land straight into your WhatsApp, SMS, or business mailbox.
+                    Orders and appointment inquiries delivered directly to your WhatsApp.
                   </p>
                 </div>
               </div>
@@ -357,7 +282,7 @@ export default function Contact() {
 
             {/* Direct Studio Contact Info */}
             <div className={styles.directContactBox}>
-              <h4 className={styles.directTitle}>Ayukam Command Center</h4>
+              <h4 className={styles.directTitle}>Direct Contact</h4>
               <div className={styles.directItem}>
                 <Mail size={16} className={styles.amberIcon} />
                 <a href="mailto:ayukam99@gmail.com">ayukam99@gmail.com</a>
@@ -368,14 +293,11 @@ export default function Contact() {
                   <a href="tel:+919503956026">+91 9503956026</a>
                   <span className={styles.phoneDivider}>/</span>
                   <a href="tel:+919226115976">+91 9226115976</a>
-                  <span className={styles.phoneDivider}>/</span>
-                  
-                  <span className={styles.hoursNote}>(Mon - Sat, 9am - 8pm)</span>
                 </div>
               </div>
               <div className={styles.directItem}>
                 <MapPin size={16} className={styles.amberIcon} />
-                <span>Opp. Rajgurunagar Sahakari Bank, Rajgurunagar, Khed, Pune, Maharashtra – 410505</span>
+                <span>Opp. Rajgurunagar Sahakari Bank, Rajgurunagar, Khed, Pune – 410505</span>
               </div>
             </div>
           </div>
@@ -425,15 +347,9 @@ export default function Contact() {
                     {submissionState.submittedData && (
                       <div className={styles.summaryCard}>
                         <div className={styles.summaryRow}>
-                          <span className={styles.summaryLabel}>Business:</span>
+                          <span className={styles.summaryLabel}>Business / Name:</span>
                           <span className={styles.summaryVal}>
                             {submissionState.submittedData.businessName}
-                          </span>
-                        </div>
-                        <div className={styles.summaryRow}>
-                          <span className={styles.summaryLabel}>Industry:</span>
-                          <span className={styles.summaryVal}>
-                            {submissionState.submittedData.businessType}
                           </span>
                         </div>
                         <div className={styles.summaryRow}>
@@ -451,12 +367,6 @@ export default function Contact() {
                           </div>
                         )}
                         <div className={styles.summaryRow}>
-                          <span className={styles.summaryLabel}>Requirements:</span>
-                          <span className={styles.summaryVal}>
-                            {submissionState.submittedData.projectGoals}
-                          </span>
-                        </div>
-                        <div className={styles.summaryRow}>
                           <span className={styles.summaryLabel}>Forwarding To:</span>
                           <span className={`${styles.summaryVal} ${styles.amberSummary}`}>
                             {RECIPIENT_EMAIL}
@@ -470,9 +380,9 @@ export default function Contact() {
                       <div className={styles.dispatchActionRow}>
                         <a
                           href={`mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(
-                            `New Website Inquiry: ${submissionState.submittedData.businessName} (${submissionState.submittedData.businessType})`
+                            `New Website Inquiry: ${submissionState.submittedData.businessName}`
                           )}&body=${encodeURIComponent(
-                            `Hello Ayukam Team,\n\nHere are my project details:\n\nBusiness / Client Name: ${submissionState.submittedData.businessName}\nIndustry Category: ${submissionState.submittedData.businessType}\nEmail: ${submissionState.submittedData.contactEmail}\nPhone / WhatsApp: ${submissionState.submittedData.phoneNumber || 'Not provided'}\n\nProject Requirements:\n${submissionState.submittedData.projectGoals}\n\nSubmitted via Ayukam Website.`
+                            `Hello Ayukam Team,\n\nHere are my contact details:\n\nName / Business: ${submissionState.submittedData.businessName}\nEmail: ${submissionState.submittedData.contactEmail}\nPhone / WhatsApp: ${submissionState.submittedData.phoneNumber || 'Not provided'}\n\nSubmitted via Ayukam Website.`
                           )}`}
                           className={styles.emailDirectBtn}
                         >
@@ -482,7 +392,7 @@ export default function Contact() {
 
                         <a
                           href={`https://wa.me/919503956026?text=${encodeURIComponent(
-                            `Hello Ayukam! I have submitted an inquiry on your website:\n\n*Business Name:* ${submissionState.submittedData.businessName}\n*Category:* ${submissionState.submittedData.businessType}\n*Email:* ${submissionState.submittedData.contactEmail}\n*Phone:* ${submissionState.submittedData.phoneNumber || 'Not provided'}\n*Requirements:* ${submissionState.submittedData.projectGoals}`
+                            `Hello Ayukam! I have submitted an inquiry on your website:\n\n*Name / Business:* ${submissionState.submittedData.businessName}\n*Email:* ${submissionState.submittedData.contactEmail}\n*Phone:* ${submissionState.submittedData.phoneNumber || 'Not provided'}`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -607,53 +517,7 @@ export default function Contact() {
                       )}
                     </div>
 
-                    {/* Field 3: Business Type Dropdown */}
-                    <div className={styles.formGroup}>
-                      <label htmlFor="businessType" className={styles.formLabel}>
-                        Business Category <span className={styles.required}>*</span>
-                      </label>
-                      <div className={styles.selectWrapper}>
-                        <select
-                          id="businessType"
-                          className={`${styles.formSelect} ${
-                            errors.businessType ? styles.inputError : ''
-                          }`}
-                          {...register('businessType', {
-                            required: 'Please select your business archetype',
-                          })}
-                        >
-                          <option value="">Select your business category...</option>
-                          <option value="01. Food & Hospitality (Cafes, Restaurants, Hotels, Bakeries)">
-                            01. Food &amp; Hospitality (Cafes, Restaurants, Hotels, Bakeries)
-                          </option>
-                          <option value="02. Retail & E-commerce (Clothing, Cosmetics, Grocery, Jewellery)">
-                            02. Retail &amp; E-commerce (Clothing, Cosmetics, Grocery, Jewellery)
-                          </option>
-                          <option value="03. Professional & Local Services (Salons, Repair, Cleaning, Consulting)">
-                            03. Professional &amp; Local Services (Salons, Repair, Cleaning, Consulting)
-                          </option>
-                          <option value="04. Students & Fresh Graduates (Portfolios, Resumes, Capstones, Academics)">
-                            04. Students &amp; Fresh Graduates (Portfolios, Resumes, Capstones)
-                          </option>
-                          <option value="05. Interior Designers & Modular Kitchens (Modular Kitchens, Living Spaces, 3D Walkthroughs, Renovation)">
-                            05. Interior Designers &amp; Modular Kitchens
-                          </option>
-                          <option value="06. Wedding Photographers & Studios (Weddings, Pre-Wedding Films, Destination, Portraiture)">
-                            06. Wedding Photographers &amp; Studios
-                          </option>
-                          <option value="Other Commercial Business">
-                            Other Commercial Business
-                          </option>
-                        </select>
-                      </div>
-                      {errors.businessType && (
-                        <p className={styles.errorText}>
-                          {errors.businessType.message}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Field 4: Direct Phone / WhatsApp (Optional for fast dispatch) */}
+                    {/* Field 3: Direct Phone / WhatsApp (Optional) */}
                     <div className={styles.formGroup}>
                       <label htmlFor="phoneNumber" className={styles.formLabel}>
                         Phone / WhatsApp <span className={styles.optional}>(Optional)</span>
@@ -665,33 +529,6 @@ export default function Contact() {
                         className={styles.formInput}
                         {...register('phoneNumber')}
                       />
-                    </div>
-
-                    {/* Field 5: Message / Project Goals */}
-                    <div className={styles.formGroup}>
-                      <label htmlFor="projectGoals" className={styles.formLabel}>
-                        Project Goals &amp; Specific Requirements <span className={styles.required}>*</span>
-                      </label>
-                      <textarea
-                        id="projectGoals"
-                        rows={4}
-                        placeholder="Tell us what you'd like to achieve (e.g. 'We need a QR table menu with online booking for our 45-seat cafe' or 'A patient intake portal for our dental practice with Google reviews integration')."
-                        className={`${styles.formTextarea} ${
-                          errors.projectGoals ? styles.inputError : ''
-                        }`}
-                        {...register('projectGoals', {
-                          required: 'Please outline your project goals',
-                          minLength: {
-                            value: 10,
-                            message: 'Please provide at least 10 characters of detail',
-                          },
-                        })}
-                      />
-                      {errors.projectGoals && (
-                        <p className={styles.errorText}>
-                          {errors.projectGoals.message}
-                        </p>
-                      )}
                     </div>
 
                     {/* Submit Button with Loading State */}

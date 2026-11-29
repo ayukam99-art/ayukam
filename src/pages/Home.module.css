@@ -1,7 +1,6 @@
 /* ==========================================================================
-   Home Page Styles - Imperial Burgundy Palette:
+   Home Page Styles - Minimal & Elegant Imperial Burgundy Palette
    Primary: #280E1B | Secondary: #61283C | Accent: #B99162 | Surface: #E8D6C5 | Background: #FAF4ED
-   Strict Rules: Zero Gradients, Solid Backgrounds, Clean Sophisticated Minimal Contrast
    ========================================================================== */
 
 .homeWrapper {
@@ -11,9 +10,9 @@
   background-color: var(--color-background);
 }
 
-/* ================= 1. HERO SECTION (Primary Colour #280E1B) ================= */
+/* ================= 1. HERO SECTION ================= */
 .heroSection {
-  padding: 4.5rem 0 5.5rem;
+  padding: 5rem 0 6rem;
   position: relative;
   scroll-margin-top: 110px;
   width: 100%;
@@ -25,32 +24,22 @@
 }
 
 .heroContainer {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 2.5rem;
+  text-align: center;
   width: 100%;
-  max-width: 1240px;
+  max-width: 840px;
+  margin: 0 auto;
   box-sizing: border-box;
 }
 
 .heroCopy {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   z-index: 2;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.heroVisualCol {
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  justify-content: center;
   width: 100%;
 }
 
@@ -82,34 +71,32 @@
 }
 
 .heroHeadline {
-  font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
   font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   color: var(--color-background);
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.25rem;
 }
 
 .accentText {
   color: var(--color-accent);
-  position: relative;
-  display: inline-block;
 }
 
 .heroSubheadline {
-  font-size: 1.12rem;
-  line-height: 1.6;
+  font-size: 1.15rem;
+  line-height: 1.65;
   color: var(--color-surface);
-  max-width: 540px;
-  margin-bottom: 2.2rem;
+  max-width: 640px;
+  margin-bottom: 2.25rem;
+  opacity: 0.95;
 }
 
-/* Hero Actions */
 .heroActions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1.25rem;
-  margin-bottom: 3rem;
   flex-wrap: wrap;
 }
 
@@ -121,8 +108,8 @@
   color: #FAF4ED !important;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
-  padding: 0.95rem 1.85rem;
+  font-size: 1rem;
+  padding: 0.85rem 1.75rem;
   border-radius: var(--radius-full);
   text-decoration: none;
   transition: all var(--transition-normal);
@@ -131,26 +118,10 @@
   box-shadow: 0 4px 14px rgba(40, 14, 27, 0.3);
 }
 
-.primaryCta span,
-.primaryCta svg {
-  color: #FAF4ED !important;
-}
-
-.primaryCta:visited,
-.primaryCta:link {
-  color: #FAF4ED !important;
-}
-
 .primaryCta:hover {
   background-color: var(--color-primary);
-  color: #FAF4ED !important;
   transform: translateY(-2px);
   border-color: var(--color-accent);
-}
-
-.primaryCta:hover span,
-.primaryCta:hover svg {
-  color: #FAF4ED !important;
 }
 
 .secondaryCta {
@@ -161,8 +132,8 @@
   color: var(--color-background);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1rem;
-  padding: 0.9rem 1.6rem;
+  font-size: 0.95rem;
+  padding: 0.85rem 1.6rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--color-surface);
   text-decoration: none;
@@ -172,56 +143,22 @@
 
 .secondaryCta:hover {
   background: var(--color-surface);
-  border-color: var(--color-surface);
   color: var(--color-primary);
   transform: translateY(-2px);
 }
 
-/* Hero Stats Bar (Secondary Container #61283C) */
-.heroStatsBar {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  padding: 1.15rem 1.5rem;
-  background: var(--color-secondary);
-  border: 1px solid var(--color-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 20px rgba(40, 14, 27, 0.25);
-  width: fit-content;
+/* ================= 2. SERVICES SECTION ================= */
+.solutionsSection {
+  padding: 5rem 0 5.5rem;
+  position: relative;
+  scroll-margin-top: 75px;
+  width: 100%;
+  background-color: var(--color-background);
 }
 
-.statItem {
-  display: flex;
-  flex-direction: column;
-}
-
-.statNum {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--color-background);
-  line-height: 1.1;
-}
-
-.statLabel {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--color-surface);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 0.2rem;
-}
-
-.statDivider {
-  width: 1px;
-  height: 32px;
-  background: var(--color-primary);
-}
-
-/* ================= SECTION HEADERS ================= */
 .sectionHeader {
   text-align: center;
-  max-width: 760px;
+  max-width: 680px;
   margin: 0 auto 3.5rem;
 }
 
@@ -232,76 +169,29 @@
   background: var(--color-surface);
   color: var(--color-secondary);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  padding: 0.35rem 0.8rem;
+  padding: 0.3rem 0.75rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-surface);
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
 }
 
 .sectionTitle {
-  font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+  font-size: clamp(1.85rem, 4vw, 2.35rem);
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--color-primary);
-  line-height: 1.18;
-  margin-bottom: 1rem;
+  line-height: 1.2;
+  margin-bottom: 0.85rem;
 }
 
 .sectionDesc {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--color-secondary);
-}
-
-/* ================= 2. SERVICES SECTION (Main BG #FAF4ED) ================= */
-.solutionsSection {
-  padding: 3.5rem 0 4rem;
-  position: relative;
-  scroll-margin-top: 75px;
-  width: 100%;
-  max-width: 100vw;
-  overflow: hidden;
-  background-color: var(--color-background);
-}
-
-.filterPills {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  margin-top: 1.25rem;
-  flex-wrap: wrap;
-}
-
-.filterBtn {
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 600;
-  padding: 0.55rem 1.25rem;
-  border-radius: var(--radius-full);
-  background: var(--color-background);
-  color: var(--color-secondary);
-  border: 1px solid var(--color-surface);
-  box-shadow: 0 1px 4px rgba(40, 14, 27, 0.05);
-  transition: all var(--transition-fast);
-  cursor: pointer;
-}
-
-.filterBtn:hover {
-  border-color: var(--color-accent);
-  color: var(--color-primary);
-  transform: translateY(-1px);
-}
-
-.filterActive {
-  background: var(--color-primary) !important;
-  color: var(--color-background) !important;
-  border-color: var(--color-primary) !important;
-  box-shadow: 0 4px 12px rgba(40, 14, 27, 0.2);
+  opacity: 0.9;
 }
 
 .cardsGrid {
@@ -314,12 +204,10 @@
   margin-top: 3.5rem;
   padding: 1.25rem 2rem;
   background: var(--color-surface);
-  border: 1px solid var(--color-surface);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 4px 16px rgba(40, 14, 27, 0.06);
   flex-wrap: wrap;
   gap: 1rem;
 }
@@ -335,46 +223,31 @@
   color: #FAF4ED !important;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.9rem;
-  padding: 0.55rem 1.25rem;
+  font-size: 0.88rem;
+  padding: 0.5rem 1.25rem;
   border-radius: var(--radius-full);
   text-decoration: none;
   border: 1px solid var(--color-accent);
   transition: all var(--transition-fast);
 }
 
-.inlineCtaLink span {
-  color: #FAF4ED !important;
-}
-
-.inlineCtaLink:visited,
-.inlineCtaLink:link {
-  color: #FAF4ED !important;
-}
-
 .inlineCtaLink:hover {
   background: var(--color-primary);
-  color: #FAF4ED !important;
   transform: translateY(-2px);
 }
 
-.inlineCtaLink:hover span {
-  color: #FAF4ED !important;
-}
-
-/* ================= 3. ABOUT US SECTION (Surface #E8D6C5) ================= */
+/* ================= 3. ABOUT US SECTION ================= */
 .aboutSection {
-  padding: 5rem 0;
+  padding: 5.5rem 0;
   position: relative;
   scroll-margin-top: 110px;
   background-color: var(--color-surface);
-  border-top: 1px solid var(--color-surface);
 }
 
 .aboutGrid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 3.5rem;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 4rem;
   align-items: center;
 }
 
@@ -384,7 +257,7 @@
 }
 
 .aboutHeading {
-  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-size: clamp(2rem, 4.5vw, 2.6rem);
   font-weight: 800;
   color: var(--color-primary);
   line-height: 1.15;
@@ -405,31 +278,10 @@
   line-height: 1.65;
   color: var(--color-primary);
   margin-bottom: 2rem;
-}
-
-.aboutCheckGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.85rem;
-  margin-bottom: 2.25rem;
-}
-
-.aboutCheckItem {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.92rem;
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
-.amberCheck {
-  color: var(--color-accent);
-  flex-shrink: 0;
+  opacity: 0.9;
 }
 
 .aboutCtaBox {
-  margin-top: 0.5rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -438,13 +290,12 @@
 
 .aboutCtaBox .primaryCta {
   background-color: var(--color-secondary);
-  color: var(--color-background);
+  color: var(--color-background) !important;
   border: 1px solid var(--color-accent);
 }
 
 .aboutCtaBox .primaryCta:hover {
   background-color: var(--color-primary);
-  color: var(--color-background);
 }
 
 .aboutCtaBox .secondaryCta {
@@ -458,235 +309,78 @@
   color: var(--color-background);
 }
 
-/* Right Approach Card (Primary Container #280E1B) */
-.aboutApproachCol {
-  position: relative;
-}
-
-.approachCard {
-  background: var(--color-primary);
-  color: var(--color-background);
-  border-radius: var(--radius-xl);
-  padding: 2.5rem 2.25rem;
-  border: 1px solid var(--color-secondary);
-  box-shadow: 0 16px 36px rgba(40, 14, 27, 0.3);
-  position: relative;
-  overflow: hidden;
-}
-
-.approachHeaderRow {
+.aboutFeaturesCol {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 1.25rem;
-  margin-bottom: 0.5rem;
 }
 
-.approachScoreBox {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--color-secondary);
-  border: 1px solid var(--color-secondary);
-  border-radius: var(--radius-lg);
-  padding: 0.85rem 1.15rem;
-  box-shadow: 0 6px 16px rgba(40, 14, 27, 0.3);
-  flex-shrink: 0;
-}
-
-.approachRadialMeter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.meterNumber {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--color-accent);
-  line-height: 1;
-}
-
-.meterLabel {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--color-surface);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.approachMetricBadge {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--color-accent);
-  background: var(--color-primary);
-  border: 1px solid var(--color-accent);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-full);
-}
-
-.metricAmberIcon {
-  color: var(--color-accent);
-}
-
-.approachBadge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-accent);
-  background: var(--color-secondary);
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-full);
-  width: fit-content;
-  margin-bottom: 1.25rem;
-  border: 1px solid var(--color-accent);
-}
-
-.approachTitle {
-  font-size: 1.65rem;
-  font-weight: 800;
-  color: var(--color-background);
-  margin-bottom: 0.75rem;
-}
-
-.approachDesc {
-  font-size: 0.9rem;
-  color: var(--color-surface);
-  line-height: 1.6;
-  margin-bottom: 2rem;
-}
-
-.approachPillars {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.pillarMini {
+.featureCard {
+  background: var(--color-background);
+  border: 1px solid rgba(97, 40, 60, 0.15);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 1.15rem;
+  box-shadow: 0 2px 8px rgba(40, 14, 27, 0.04);
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.pillarMiniIcon {
+.featureCard:hover {
+  border-color: var(--color-secondary);
+  transform: translateY(-2px);
+}
+
+.featureIconBox {
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-secondary);
   color: var(--color-accent);
-  border: 1px solid var(--color-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.pillarMiniTitle {
-  font-size: 1rem;
+.featureTitle {
+  font-size: 1.05rem;
   font-weight: 700;
-  color: var(--color-background);
+  color: var(--color-primary);
   margin-bottom: 0.25rem;
 }
 
-.pillarMiniText {
-  font-size: 0.82rem;
-  color: var(--color-surface);
+.featureDesc {
+  font-size: 0.88rem;
+  color: var(--color-secondary);
   line-height: 1.5;
+  opacity: 0.9;
 }
 
-/* ================= 5. CTA BANNER SECTION ================= */
+/* ================= 4. CTA BANNER SECTION ================= */
 .ctaBannerSection {
-  padding: 4rem 0 3rem;
+  padding: 5rem 0 4rem;
   background-color: var(--color-background);
-}
-
-.ctaTilt {
-  transform-style: preserve-3d;
 }
 
 .ctaBanner {
   background: var(--color-primary);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-secondary);
-  box-shadow: 0 16px 40px rgba(40, 14, 27, 0.35);
-  padding: 4.5rem 3rem;
+  box-shadow: 0 16px 36px rgba(40, 14, 27, 0.25);
+  padding: 4rem 2.5rem;
   color: var(--color-background);
   text-align: center;
-  position: relative;
-  overflow: hidden;
 }
 
 .ctaContent {
-  position: relative;
-  z-index: 2;
-  max-width: 680px;
+  max-width: 620px;
   margin: 0 auto;
 }
 
-.ctaEmblemBox {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1.5rem;
-}
-
-.ctaEmblemInner {
-  position: relative;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--color-secondary);
-  border: 1px solid var(--color-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ctaEmblemIcon {
-  color: var(--color-accent);
-}
-
-.ctaEmblemPulse {
-  display: none;
-}
-
-.ctaEmblemTag {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-accent);
-  background: var(--color-secondary);
-  padding: 0.2rem 0.65rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-accent);
-}
-
-.ctaPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: var(--color-secondary);
-  color: var(--color-surface);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-secondary);
-  margin-bottom: 1.25rem;
-}
-
 .ctaHeadline {
-  font-size: clamp(1.85rem, 5vw, 2.6rem);
+  font-size: clamp(1.85rem, 4.5vw, 2.4rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -695,10 +389,11 @@
 }
 
 .ctaSub {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.6;
   color: var(--color-surface);
   margin-bottom: 2.25rem;
+  opacity: 0.9;
 }
 
 .ctaBtnRow {
@@ -717,11 +412,11 @@
   color: var(--color-background);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.1rem;
-  padding: 1.05rem 2.25rem;
+  font-size: 1.05rem;
+  padding: 0.95rem 2rem;
   border-radius: var(--radius-full);
   text-decoration: none;
-  box-shadow: 0 6px 18px rgba(40, 14, 27, 0.35);
+  box-shadow: 0 6px 18px rgba(40, 14, 27, 0.3);
   transition: all var(--transition-normal);
   white-space: nowrap;
   border: 1px solid var(--color-accent);
@@ -737,8 +432,8 @@
 .ctaPhoneDirect {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
+  gap: 0.45rem;
+  font-size: 0.92rem;
   color: var(--color-surface);
   flex-wrap: wrap;
   justify-content: center;
@@ -747,7 +442,7 @@
 .ctaHotlineLinks {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -760,7 +455,7 @@
   color: var(--color-accent);
   font-weight: 700;
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
 }
 
 /* ================= RESPONSIVE BREAKPOINTS ================= */
@@ -768,140 +463,57 @@
   .cardsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .aboutGrid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
 }
 
 @media (max-width: 900px) {
   .heroContainer {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.25rem;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .heroCopy {
-    order: 1;
-    align-items: center;
-    text-align: center;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-  }
-
-  .heroVisualCol {
-    order: 2;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-  .pillBadge {
-    margin: 0 auto 1.25rem;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .pillText {
-    white-space: normal;
-    text-align: center;
-    line-height: 1.3;
-  }
-
-  .heroHeadline {
-    text-align: center;
-    font-size: clamp(1.85rem, 5vw, 2.6rem);
-    word-break: break-word;
-    overflow-wrap: break-word;
-    max-width: 100%;
-  }
-
-  .heroSubheadline {
-    text-align: center;
-    margin: 0 auto 2rem;
-    max-width: 540px;
-    width: 100%;
-    word-break: break-word;
-    overflow-wrap: break-word;
-  }
-
-  .heroActions {
-    justify-content: center;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .heroStatsBar {
-    margin: 0 auto;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  .aboutGrid {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-
-  .solutionsSection {
-    padding: 2.25rem 0 3rem;
-    scroll-margin-top: 75px;
-  }
-
-  .aboutSection {
-    padding: 3rem 0;
+    gap: 2rem;
   }
 }
 
 @media (max-width: 640px) {
   .heroSection {
-    padding: 1.5rem 0 2.25rem;
-    overflow: hidden;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .solutionsSection {
-    padding: 1.25rem 0 2rem;
-    scroll-margin-top: 70px;
-  }
-
-  .sectionHeader {
-    margin: 0 auto 1.15rem;
-  }
-
-  .pillBadge {
-    margin: 0 auto 1.15rem;
+    padding: 3.25rem 0 3.75rem;
   }
 
   .heroHeadline {
-    font-size: 1.95rem;
-    line-height: 1.12;
+    font-size: clamp(1.85rem, 7.8vw, 2.6rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
   }
 
   .heroSubheadline {
-    font-size: 0.95rem;
-    margin: 0 auto 1.5rem;
-    text-align: center;
-    line-height: 1.5;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    margin-bottom: 1.75rem;
   }
 
   .heroActions {
     flex-direction: column;
-    gap: 0.75rem;
     width: 100%;
-    margin-bottom: 1.75rem;
+    gap: 0.85rem;
   }
 
   .primaryCta,
   .secondaryCta {
     width: 100%;
     justify-content: center;
-    padding: 0.85rem 1.25rem;
     box-sizing: border-box;
+    text-align: center;
+    padding: 0.85rem 1.25rem;
+  }
+
+  .sectionTitle {
+    font-size: clamp(1.6rem, 6.5vw, 2.1rem);
+  }
+
+  .sectionDesc {
+    font-size: 0.95rem;
   }
 
   .cardsGrid {
@@ -909,62 +521,45 @@
     gap: 1.25rem;
   }
 
-  .heroStatsBar {
-    width: 100%;
-    max-width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.35rem;
-    padding: 0.85rem 0.6rem;
-    text-align: center;
-    box-sizing: border-box;
+  .solutionsSection {
+    padding: 3.25rem 0 3.5rem;
   }
 
-  .statDivider {
-    display: none;
+  .aboutSection {
+    padding: 3.25rem 0;
   }
 
-  .statItem {
-    min-width: 0;
+  .aboutHeadline {
+    font-size: clamp(1.6rem, 6.5vw, 2.1rem);
   }
 
-  .statNum {
+  .aboutLeadText {
     font-size: 1rem;
   }
 
-  .statLabel {
-    font-size: 0.58rem;
-    word-break: break-word;
-    overflow-wrap: break-word;
-    line-height: 1.2;
+  .aboutBodyText {
+    font-size: 0.92rem;
   }
 
-  .servicesFooterCta {
+  .aboutCtaBox {
     flex-direction: column;
-    text-align: center;
-    padding: 1.25rem 1rem;
-  }
-
-  .inlineCtaLink {
     width: 100%;
-    text-align: center;
-  }
-
-  .approachCard {
-    padding: 1.75rem 1.25rem;
-    border-radius: 20px;
-  }
-
-  .approachHeaderRow {
-    flex-direction: column-reverse;
-    align-items: center;
-    text-align: center;
-    gap: 0.75rem;
+    gap: 0.85rem;
   }
 
   .ctaBanner {
-    padding: 2.75rem 1.15rem;
-    border-radius: 22px;
+    padding: 2.25rem 1.25rem;
+    border-radius: 16px;
+  }
+
+  .ctaHeadline {
+    font-size: clamp(1.4rem, 5.8vw, 1.85rem);
+    line-height: 1.25;
+  }
+
+  .ctaSub {
+    font-size: 0.92rem;
+    line-height: 1.55;
   }
 
   .ctaBtnRow {
@@ -976,46 +571,19 @@
   .ctaBigBtn {
     width: 100%;
     justify-content: center;
+    box-sizing: border-box;
+    padding: 0.85rem 1.25rem;
   }
 
-  .filterPills {
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.5rem;
-    -webkit-overflow-scrolling: touch;
-    width: 100%;
+  .ctaPhoneDirect {
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.86rem;
   }
 
-  .filterBtn {
-    white-space: nowrap;
-    font-size: 0.82rem;
-    padding: 0.45rem 0.95rem;
-    flex-shrink: 0;
-  }
-}
-
-@media (max-width: 440px) {
-  .heroHeadline {
-    font-size: 1.7rem;
-    line-height: 1.15;
-  }
-
-  .heroStatsBar {
-    grid-template-columns: 1fr;
-    gap: 0.65rem;
-    padding: 0.85rem 1rem;
-    text-align: left;
-  }
-
-  .statItem {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .statLabel {
-    font-size: 0.72rem;
+  .servicesFooterCta {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
   }
 }
