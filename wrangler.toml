@@ -1,0 +1,4 @@
+# Cloudflare Pages Configuration
+name = "ayukam-digital"
+compatibility_date = "2026-11-29"
+pages_build_output_dir = "./dist"

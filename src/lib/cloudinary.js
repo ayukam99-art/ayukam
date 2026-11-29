@@ -3,8 +3,8 @@
  * Uploads images and videos directly to Cloudinary using an unsigned upload preset.
  */
 
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '';
-const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || '';
+const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'paocxqsa';
+const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'AYUKAM';
 
 export const isCloudinaryConfigured = Boolean(
   CLOUD_NAME &&
