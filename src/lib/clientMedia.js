@@ -89,7 +89,7 @@ export async function analyzeAndFetchClientAssets() {
       const { data, error } = await supabase
         .from('media')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('id', { ascending: true });
 
       if (!error && Array.isArray(data)) {
         data.forEach((row) => {
