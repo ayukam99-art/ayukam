@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA Routing Rule
+# Redirect all routes to /index.html with status 200 for client-side navigation
+/*    /index.html   200

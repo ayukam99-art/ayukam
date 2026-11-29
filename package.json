@@ -1,13 +1,15 @@
 {
-  "name": "vedaplus",
+  "name": "ayukam-digital",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "deploy": "npm run build && npx wrangler pages deploy dist",
+    "deploy:worker": "npm run build && npx wrangler deploy",
     "sync-work": "node scripts/sync-cloudinary.js"
   },
   "dependencies": {
