@@ -1,7 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'paocxqsa';
-
 /**
  * Mapping of client folder keys to verified client business & system names.
  * When client-1 is encountered, it maps to 'Chakreshwar Swimming Pool Management System'.
@@ -34,7 +32,7 @@ export function formatClientLabel(folderKey) {
 }
 
 /**
- * Extract clean title from Cloudinary public_id or URL
+ * Extract clean title from media public_id, path, or URL
  */
 export function extractMediaTitle(publicId, fallbackName = '') {
   if (!publicId && !fallbackName) return 'Client Software Screenshot';

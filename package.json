@@ -9,8 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "deploy": "npm run build && npx wrangler pages deploy dist",
-    "deploy:worker": "npm run build && npx wrangler deploy",
-    "sync-work": "node scripts/sync-cloudinary.js"
+    "deploy:worker": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "@react-spring/web": "^10.1.2",

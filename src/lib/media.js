@@ -36,12 +36,12 @@ export async function fetchMediaFromSupabase(category = null) {
 }
 
 /**
- * Save a newly uploaded Cloudinary media link to Supabase
+ * Save a newly uploaded media record to Supabase
  * @param {Object} mediaData
  * @param {string} mediaData.title - Title or caption
  * @param {string} [mediaData.description] - Description
- * @param {string} mediaData.url - Cloudinary secure URL
- * @param {string} [mediaData.publicId] - Cloudinary public ID
+ * @param {string} mediaData.url - Media public URL
+ * @param {string} [mediaData.publicId] - Storage file path or public ID
  * @param {string} mediaData.mediaType - 'image' or 'video'
  * @param {string} [mediaData.category] - Category tag (e.g. 'hospitality', 'retail', etc.)
  * @returns {Promise<Object>} The inserted media row

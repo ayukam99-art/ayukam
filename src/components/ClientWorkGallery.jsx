@@ -15,7 +15,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { analyzeAndFetchClientAssets, formatClientLabel } from '../lib/clientMedia';
-import { uploadToCloudinary, isCloudinaryConfigured } from '../lib/cloudinary';
+import { uploadFileToSupabaseStorage } from '../lib/supabaseStorage';
 import { saveMediaToSupabase, deleteMediaFromSupabase } from '../lib/media';
 import ClientProjectCarousel from './ClientProjectCarousel';
 import styles from './ClientWorkGallery.module.css';
@@ -108,7 +108,7 @@ export default function ClientWorkGallery({
     }
   };
 
-  // Owner Upload or Link Submit
+  // Owner Upload or Link Submit (100% Supabase Storage & Database)
   const handleOwnerUploadSubmit = async (e) => {
     e.preventDefault();
     const cleanClientKey = clientFolderInput.trim().toLowerCase() || 'client-1';
@@ -116,7 +116,7 @@ export default function ClientWorkGallery({
     if (ownerModeTab === 'link') {
       const rawInput = existingUrlInput.trim();
       if (!rawInput) {
-        setUploadError('Please provide a Cloudinary secure URL or Public ID.');
+        setUploadError('Please provide a valid image/video URL or Supabase storage path.');
         return;
       }
 
@@ -125,33 +125,19 @@ export default function ClientWorkGallery({
       setUploadSuccess('');
 
       try {
-        const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'paocxqsa';
-        let finalUrl = rawInput;
-        let publicId = rawInput;
-
-        if (rawInput.startsWith('http://') || rawInput.startsWith('https://')) {
-          finalUrl = rawInput;
-          const match = rawInput.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-zA-Z0-9]+)?$/);
-          if (match) publicId = match[1];
-        } else {
-          // Public ID was passed
-          publicId = rawInput;
-          finalUrl = `https://res.cloudinary.com/${cloudName}/image/upload/${rawInput}`;
-        }
-
-        const isVideo = finalUrl.includes('/video/') || finalUrl.endsWith('.mp4');
-        const fallbackTitle = customTitle.trim() || publicId.split('/').pop().replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        const isVideo = rawInput.includes('/video/') || rawInput.endsWith('.mp4');
+        const fallbackTitle = customTitle.trim() || rawInput.split('/').pop().replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
 
         await saveMediaToSupabase({
           title: fallbackTitle.charAt(0).toUpperCase() + fallbackTitle.slice(1),
           description: `Client software project under ${cleanClientKey}`,
-          url: finalUrl,
-          publicId,
+          url: rawInput,
+          publicId: rawInput,
           mediaType: isVideo ? 'video' : 'image',
           category: cleanClientKey,
         });
 
-        setUploadSuccess(`Added image to ${cleanClientKey} successfully!`);
+        setUploadSuccess(`Added media to ${cleanClientKey} in Supabase successfully!`);
         setExistingUrlInput('');
         setCustomTitle('');
         await loadClientWork();
@@ -161,7 +147,7 @@ export default function ClientWorkGallery({
           setUploadSuccess('');
         }, 1200);
       } catch (err) {
-        console.error('Failed to link Cloudinary image:', err);
+        console.error('Failed to save to Supabase:', err);
         setUploadError(err.message || 'Could not link image.');
       } finally {
         setIsUploading(false);
@@ -169,17 +155,9 @@ export default function ClientWorkGallery({
       return;
     }
 
-    // Tab is 'upload'
+    // Tab is 'upload' (Direct to Supabase Storage)
     if (!file) {
       setUploadError('Please choose a file to upload.');
-      return;
-    }
-
-    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-
-    if (!cloudName || !uploadPreset) {
-      setUploadError('Cloudinary credentials missing in .env configuration.');
       return;
     }
 
@@ -188,26 +166,20 @@ export default function ClientWorkGallery({
     setUploadSuccess('');
 
     try {
-      // Upload to Cloudinary with folder prefix
-      const cldAsset = await uploadToCloudinary(
-        file,
-        null,
-        { cloudName, uploadPreset }
-      );
+      // Upload directly to Supabase Storage bucket
+      const storageResult = await uploadFileToSupabaseStorage(file, cleanClientKey);
 
-      const isVideo = file.type.startsWith('video/') || cldAsset.resourceType === 'video';
-
-      // Save into Supabase media table
+      // Save record into Supabase media table
       await saveMediaToSupabase({
-        title: customTitle.trim() || file.name,
+        title: customTitle.trim() || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
         description: `Client software project under ${cleanClientKey}`,
-        url: cldAsset.url,
-        publicId: cldAsset.publicId,
-        mediaType: isVideo ? 'video' : 'image',
+        url: storageResult.publicUrl,
+        publicId: storageResult.path,
+        mediaType: storageResult.mediaType,
         category: cleanClientKey,
       });
 
-      setUploadSuccess(`Successfully uploaded to ${cleanClientKey} and saved in database!`);
+      setUploadSuccess(`Successfully uploaded to Supabase Storage (${cleanClientKey})!`);
       setFile(null);
       setFilePreview('');
       setCustomTitle('');
@@ -220,7 +192,7 @@ export default function ClientWorkGallery({
         setUploadSuccess('');
       }, 1200);
     } catch (err) {
-      console.error('Owner upload failed:', err);
+      console.error('Supabase upload failed:', err);
       setUploadError(err.message || 'Upload failed.');
     } finally {
       setIsUploading(false);
@@ -406,14 +378,14 @@ export default function ClientWorkGallery({
                 className={`${styles.ownerTabBtn} ${ownerModeTab === 'link' ? styles.ownerTabActive : ''}`}
                 onClick={() => setOwnerModeTab('link')}
               >
-                Link Cloudinary Image / URL
+                Link Direct / Storage URL
               </button>
               <button
                 type="button"
                 className={`${styles.ownerTabBtn} ${ownerModeTab === 'upload' ? styles.ownerTabActive : ''}`}
                 onClick={() => setOwnerModeTab('upload')}
               >
-                Upload New File
+                Upload File to Supabase
               </button>
             </div>
 
@@ -432,17 +404,17 @@ export default function ClientWorkGallery({
 
               {ownerModeTab === 'link' ? (
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Cloudinary Image URL or Public ID</label>
+                  <label className={styles.formLabel}>Direct Media URL or Storage Path</label>
                   <input
                     type="text"
                     value={existingUrlInput}
                     onChange={(e) => setExistingUrlInput(e.target.value)}
-                    placeholder="e.g. https://res.cloudinary.com/paocxqsa/image/upload/... or client-1/screenshot"
+                    placeholder="e.g. https://... or Supabase storage public URL"
                     className={styles.formInput}
                     required
                   />
                   <span className={styles.inputHelperText}>
-                    Paste the direct URL from Cloudinary Media Library for your uploaded image.
+                    Paste the direct URL to save it immediately under this client folder in Supabase.
                   </span>
                 </div>
               ) : (
