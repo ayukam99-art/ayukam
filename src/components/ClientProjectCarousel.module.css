@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Client Project Carousel Module Styles
+   Imperial Burgundy Palette:
+   Primary: #280E1B | Secondary: #61283C | Accent: #B99162 | Surface: #E8D6C5 | Background: #FAF4ED
+   ========================================================================== */
+
+.carouselCard {
+  background: #ffffff;
+  border: 1px solid var(--color-surface);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px -10px rgba(40, 14, 27, 0.08);
+  margin-bottom: 3rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  outline: none;
+}
+
+.carouselCard:hover,
+.carouselCard:focus-within {
+  border-color: rgba(185, 145, 98, 0.45);
+  box-shadow: 0 16px 40px -12px rgba(40, 14, 27, 0.14);
+}
+
+/* ================= 1. CAROUSEL HEADER ================= */
+.carouselHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem 1.8rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(232, 214, 197, 0.7);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.clientBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--color-surface);
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  width: fit-content;
+}
+
+.badgeIcon {
+  color: var(--color-accent);
+}
+
+.carouselHeading {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 2.5vw, 1.45rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.itemCountBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+  background: rgba(232, 214, 197, 0.45);
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+}
+
+.sparkleIcon {
+  color: var(--color-accent);
+}
+
+.slideCounterPill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--color-primary);
+  color: var(--color-background);
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+}
+
+/* ================= 2. MAIN MEDIA VIEWPORT ================= */
+.viewport {
+  position: relative;
+  width: 100%;
+  background: #14070e;
+  overflow: hidden;
+  user-select: none;
+}
+
+.mediaStage {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  max-height: 600px;
+  height: 52vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #230b18 0%, #11050c 100%);
+}
+
+@media (min-width: 1200px) {
+  .mediaStage {
+    height: 540px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mediaStage {
+    min-height: 280px;
+    height: 64vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .mediaStage {
+    min-height: 240px;
+    height: 72vw;
+  }
+}
+
+.imageWrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.mediaImg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+  display: block;
+}
+
+.imageWrapper:hover .mediaImg {
+  transform: scale(1.015);
+}
+
+.imageOverlayGradient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 7, 14, 0.3) 0%,
+    transparent 20%,
+    transparent 70%,
+    rgba(20, 7, 14, 0.85) 100%
+  );
+}
+
+.videoWrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.mediaVideo {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.typeBadge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(40, 14, 27, 0.85);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(185, 145, 98, 0.3);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  z-index: 5;
+}
+
+/* Quick Actions Top-Right */
+.topRightActions {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 10;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(40, 14, 27, 0.85);
+  backdrop-filter: blur(8px);
+  color: var(--color-background);
+  border: 1px solid rgba(185, 145, 98, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.actionBtn:hover {
+  background: var(--color-accent);
+  color: var(--color-primary);
+  transform: scale(1.08);
+}
+
+.actionBtnDelete {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.actionBtnDelete:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* ================= 3. NAVIGATION BUTTONS (CHEVRONS) ================= */
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(40, 14, 27, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(185, 145, 98, 0.35);
+  color: var(--color-background);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+.navBtn:hover {
+  background: var(--color-accent);
+  color: var(--color-primary);
+  border-color: var(--color-accent);
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 20px rgba(185, 145, 98, 0.45);
+}
+
+.navBtnPrev {
+  left: 1.25rem;
+}
+
+.navBtnNext {
+  right: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .navBtn {
+    width: 38px;
+    height: 38px;
+  }
+  .navBtnPrev {
+    left: 0.65rem;
+  }
+  .navBtnNext {
+    right: 0.65rem;
+  }
+}
+
+/* ================= 4. BOTTOM CAPTION & INDICATORS ================= */
+.bottomMetaBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.2rem 1.8rem 1.2rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  z-index: 5;
+  background: linear-gradient(to top, rgba(17, 5, 12, 0.95) 0%, rgba(17, 5, 12, 0.5) 70%, transparent 100%);
+  pointer-events: none;
+}
+
+.bottomCaption {
+  pointer-events: auto;
+}
+
+.captionCategory {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+  margin-bottom: 0.25rem;
+}
+
+.captionTitle {
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.dotsTrack {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: auto;
+  padding-bottom: 0.25rem;
+}
+
+.dotIndicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.4);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.25s ease;
+}
+
+.dotIndicator:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.dotIndicatorActive {
+  width: 24px;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px rgba(185, 145, 98, 0.6);
+}
+
+/* ================= 5. THUMBNAIL STRIP ================= */
+.thumbStrip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: #faf4ed;
+  border-top: 1px solid rgba(232, 214, 197, 0.7);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.thumbStrip::-webkit-scrollbar {
+  height: 5px;
+}
+
+.thumbStrip::-webkit-scrollbar-thumb {
+  background: var(--color-surface);
+  border-radius: 9999px;
+}
+
+.thumbBtn {
+  position: relative;
+  flex: 0 0 84px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  padding: 0;
+  background: #14070e;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+.thumbBtn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.thumbBtnActive {
+  opacity: 1;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(185, 145, 98, 0.35);
+  transform: translateY(-2px);
+}
+
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbVideoPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+  background: var(--color-primary);
+}
+
+.thumbActiveBadge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .carouselHeader {
+    padding: 1.1rem 1.25rem;
+  }
+  .thumbBtn {
+    flex: 0 0 70px;
+    height: 48px;
+  }
+  .thumbStrip {
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+}

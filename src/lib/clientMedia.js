@@ -31,15 +31,21 @@ export function extractMediaTitle(publicId, fallbackName = '') {
 
 /**
  * Extract client folder key from public_id, url, or category
- * Matches: 'ayukam clients/client-1/...', 'client-1/...', or category 'client-1'
+ * Matches: 'ayukam clients/client-1/...', 'client-1/...', 'client-2', or category 'client-1'
  */
 export function extractClientFolder(item) {
   const textToCheck = `${item.category || ''} ${item.public_id || ''} ${item.publicId || ''} ${item.url || ''}`.toLowerCase();
   
-  // Look for patterns like client-1, client-2, client-10, client_1
-  const match = textToCheck.match(/client[-_]?([0-9]+|[a-z0-9]+)/i);
-  if (match) {
-    return `client-${match[1]}`;
+  // Look for patterns with numbers: client-1, client-2, client1, client_2, client/2
+  const matchNum = textToCheck.match(/client[-_\s/]?([0-9]+)/i);
+  if (matchNum) {
+    return `client-${matchNum[1]}`;
+  }
+
+  // Look for specific client identifier (excluding bare 'clients')
+  const matchWord = textToCheck.match(/client[-_]([a-z0-9]+)/i);
+  if (matchWord && matchWord[1] !== 's') {
+    return `client-${matchWord[1]}`;
   }
 
   // Fallback to item category if present and not 'general'/'all'
@@ -54,7 +60,7 @@ export function extractClientFolder(item) {
  * Scan client assets from Supabase media table.
  * Dynamically discovers which client folders (e.g. client-1, client-2) have assets.
  * 
- * @returns {Promise<{ assets: Array, activeClients: Array }>}
+ * @returns {Promise<{ assets: Array, activeClients: Array, groupedClients: Object }>}
  */
 export async function analyzeAndFetchClientAssets() {
   const assetMap = new Map();
@@ -93,10 +99,15 @@ export async function analyzeAndFetchClientAssets() {
 
   // Analyze which client folders actually have assets
   const detectedFolders = new Set();
+  const groupedClients = {};
+
   allAssets.forEach((asset) => {
-    if (asset.clientFolder) {
-      detectedFolders.add(asset.clientFolder);
+    const folder = asset.clientFolder || 'client-1';
+    detectedFolders.add(folder);
+    if (!groupedClients[folder]) {
+      groupedClients[folder] = [];
     }
+    groupedClients[folder].push(asset);
   });
 
   // Sort client folders naturally (client-1, client-2, client-10)
@@ -113,12 +124,14 @@ export async function analyzeAndFetchClientAssets() {
     ...sortedFolders.map((folder) => ({
       id: folder,
       label: formatClientLabel(folder),
-      count: allAssets.filter((a) => a.clientFolder === folder).length,
+      count: groupedClients[folder]?.length || 0,
     })),
   ];
 
   return {
     assets: allAssets,
     activeClients,
+    groupedClients,
+    sortedFolders,
   };
 }

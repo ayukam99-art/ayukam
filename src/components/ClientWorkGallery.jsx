@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Laptop,
@@ -17,6 +17,7 @@ import {
 import { analyzeAndFetchClientAssets, formatClientLabel } from '../lib/clientMedia';
 import { uploadToCloudinary, isCloudinaryConfigured } from '../lib/cloudinary';
 import { saveMediaToSupabase, deleteMediaFromSupabase } from '../lib/media';
+import ClientProjectCarousel from './ClientProjectCarousel';
 import styles from './ClientWorkGallery.module.css';
 
 export default function ClientWorkGallery({
@@ -67,6 +68,32 @@ export default function ClientWorkGallery({
   const displayedAssets = selectedClient === 'all'
     ? allAssets
     : allAssets.filter((a) => a.clientFolder === selectedClient);
+
+  // Group displayed assets by client folder (e.g. client-1, client-2)
+  // Each client folder becomes its own dedicated interactive Carousel
+  const clientGroups = useMemo(() => {
+    const groups = {};
+    displayedAssets.forEach((asset) => {
+      const folder = asset.clientFolder || 'client-1';
+      if (!groups[folder]) {
+        groups[folder] = [];
+      }
+      groups[folder].push(asset);
+    });
+
+    // Natural sort: client-1, client-2, client-3, etc.
+    const sortedFolders = Object.keys(groups).sort((a, b) => {
+      const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
+      const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
+      if (numA !== numB) return numA - numB;
+      return a.localeCompare(b);
+    });
+
+    return sortedFolders.map((folder) => ({
+      folder,
+      assets: groups[folder],
+    }));
+  }, [displayedAssets]);
 
   // Owner file selection
   const handleOwnerFileChange = (e) => {
@@ -269,7 +296,7 @@ export default function ClientWorkGallery({
           </div>
         )}
 
-        {/* ================= ASSETS GRID ================= */}
+        {/* ================= CLIENT PROJECT CAROUSELS ================= */}
         <div className={styles.gridContainer}>
           {isLoading ? (
             <div className={styles.loadingState}>
@@ -287,57 +314,16 @@ export default function ClientWorkGallery({
               </p>
             </div>
           ) : (
-            <div className={styles.mediaGrid}>
-              {displayedAssets.map((asset) => (
-                <div
-                  key={asset.id}
-                  className={styles.mediaCard}
-                  onClick={() => setActiveLightbox(asset)}
-                >
-                  <div className={styles.mediaMediaWrap}>
-                    {asset.media_type === 'video' ? (
-                      <div className={styles.videoThumbnailWrapper}>
-                        <video
-                          src={asset.url}
-                          className={styles.videoPlayer}
-                          muted
-                          preload="metadata"
-                          playsInline
-                        />
-                        <span className={styles.videoBadge}>
-                          <VideoIcon size={12} />
-                          <span>Demo Video</span>
-                        </span>
-                      </div>
-                    ) : (
-                      <img
-                        src={asset.url}
-                        alt={asset.title}
-                        loading="lazy"
-                        className={styles.mediaImage}
-                      />
-                    )}
-
-                    {/* Owner-only Delete Button */}
-                    {isOwner && asset.source === 'supabase' && (
-                      <button
-                        type="button"
-                        className={styles.deleteBtn}
-                        title="Delete asset (Owner)"
-                        onClick={(e) => handleOwnerDelete(asset.id, e)}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                  </div>
-
-                  <div className={styles.mediaInfo}>
-                    <h4 className={styles.mediaCardTitle}>{asset.title}</h4>
-                    <span className={styles.clientFolderBadge}>
-                      {formatClientLabel(asset.clientFolder)}
-                    </span>
-                  </div>
-                </div>
+            <div className={styles.carouselsList}>
+              {clientGroups.map(({ folder, assets: groupAssets }) => (
+                <ClientProjectCarousel
+                  key={folder}
+                  clientFolder={folder}
+                  assets={groupAssets}
+                  onOpenLightbox={(asset) => setActiveLightbox(asset)}
+                  isOwner={isOwner}
+                  onOwnerDelete={handleOwnerDelete}
+                />
               ))}
             </div>
           )}
