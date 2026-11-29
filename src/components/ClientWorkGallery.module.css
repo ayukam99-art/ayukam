@@ -351,16 +351,15 @@
 }
 
 .clientFolderBadge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--color-secondary);
   background: var(--color-surface);
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-full);
   flex-shrink: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 /* Loading & Empty States */
@@ -503,16 +502,16 @@
 }
 
 .lightboxClientBadge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--color-secondary);
   background: var(--color-surface);
-  padding: 0.2rem 0.6rem;
+  padding: 0.25rem 0.75rem;
   border-radius: var(--radius-full);
-  text-transform: uppercase;
   margin-bottom: 0.35rem;
   display: inline-block;
+  letter-spacing: 0.02em;
 }
 
 .lightboxTitle {

@@ -3,12 +3,30 @@ import { supabase, isSupabaseConfigured } from './supabase';
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'paocxqsa';
 
 /**
+ * Mapping of client folder keys to verified client business & system names.
+ * When client-1 is encountered, it maps to 'Chakreshwar Swimming Pool Management System'.
+ */
+export const CLIENT_CUSTOM_NAMES = {
+  'client-1': 'Chakreshwar Swimming Pool Management System',
+  'client_1': 'Chakreshwar Swimming Pool Management System',
+  'client 1': 'Chakreshwar Swimming Pool Management System',
+};
+
+/**
  * Format a raw client folder name into a display label
- * e.g. 'client-1' -> 'Client 1', 'client-2' -> 'Client 2'
+ * e.g. 'client-1' -> 'Chakreshwar Swimming Pool Management System'
  */
 export function formatClientLabel(folderKey) {
-  if (!folderKey) return 'Client';
-  const clean = folderKey.replace(/^ayukam[-_\s]*clients\//i, '').replace(/[-_]/g, ' ');
+  if (!folderKey) return 'Client Project';
+  const rawKey = folderKey.trim().toLowerCase();
+  const cleanKey = rawKey.replace(/^ayukam[-_\s]*clients\//i, '');
+  if (CLIENT_CUSTOM_NAMES[cleanKey]) {
+    return CLIENT_CUSTOM_NAMES[cleanKey];
+  }
+  if (CLIENT_CUSTOM_NAMES[rawKey]) {
+    return CLIENT_CUSTOM_NAMES[rawKey];
+  }
+  const clean = cleanKey.replace(/[-_]/g, ' ');
   return clean
     .split(' ')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
