@@ -87,12 +87,12 @@ npm run build
 ```
 Generates production-optimized static assets in the `dist/` directory.
 
-### 5. Deploy to Vercel
-The repository includes [`vercel.json`](./vercel.json) pre-configured with SPA route rewrites and asset caching.
+### 5. Deploy to Cloudflare Pages
+The repository includes `wrangler.jsonc`, `public/_redirects`, and `public/_headers` pre-configured for Cloudflare Pages.
 1. Push this project to your GitHub repository.
-2. In [Vercel Dashboard](https://vercel.com/new), click **Import Project** and select this repo.
-3. Vercel automatically detects **Vite** and runs `npm run build` with output directory `dist`.
-4. Click **Deploy**! Direct URLs (like `/contact`) and page refreshes work out-of-the-box.
+2. In [Cloudflare Dashboard](https://dash.cloudflare.com/), go to **Workers & Pages** -> **Create application** -> **Pages** -> **Connect to Git**.
+3. Select this repo. Cloudflare automatically detects **Vite** and uses `npm run build` with output directory `dist`.
+4. Click **Save and Deploy**! SPA routing (`_redirects`) and edge caching (`_headers`) work out-of-the-box.
 
 ---
 
