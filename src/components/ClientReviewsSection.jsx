@@ -6,8 +6,7 @@ import {
   MessageSquare,
   Send,
   Loader2,
-  ShieldCheck,
-  UserCheck
+  ShieldCheck
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import styles from './ClientReviewsSection.module.css';
@@ -317,7 +316,7 @@ export default function ClientReviewsSection({
                   {isSubmitting ? (
                     <>
                       <Loader2 size={18} className={styles.spinner} />
-                      <span>Saving Review to Supabase...</span>
+                      <span>Submitting Review...</span>
                     </>
                   ) : (
                     <>
@@ -336,10 +335,6 @@ export default function ClientReviewsSection({
               <h3 className={styles.feedTitle}>
                 Verified Client Testimonials ({reviews.length})
               </h3>
-              <span className={styles.feedBadge}>
-                <UserCheck size={14} />
-                <span>Live Supabase Database</span>
-              </span>
             </div>
 
             {isLoading ? (
