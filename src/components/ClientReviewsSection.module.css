@@ -429,7 +429,7 @@
   font-size: 0.96rem;
   color: var(--color-primary);
   line-height: 1.6;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
   font-style: italic;
 }
 

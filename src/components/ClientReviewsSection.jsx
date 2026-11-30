@@ -329,11 +329,11 @@ export default function ClientReviewsSection({
             </div>
           </div>
 
-          {/* ================= 2. VERIFIED REVIEWS FEED ================= */}
+          {/* ================= 2. CLIENT REVIEWS FEED ================= */}
           <div className={styles.feedCol}>
             <div className={styles.feedHeaderRow}>
               <h3 className={styles.feedTitle}>
-                Verified Client Testimonials ({reviews.length})
+                Client Testimonials ({reviews.length})
               </h3>
             </div>
 
@@ -380,13 +380,6 @@ export default function ClientReviewsSection({
                     </div>
 
                     <p className={styles.reviewBodyText}>"{rev.review}"</p>
-
-                    <div className={styles.cardBottomRow}>
-                      <span className={styles.verifiedTag}>
-                        <CheckCircle2 size={13} />
-                        <span>Verified Client</span>
-                      </span>
-                    </div>
                   </div>
                 ))}
               </div>
