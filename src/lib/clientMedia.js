@@ -143,44 +143,54 @@ export async function syncBucketWithMediaTable() {
 
   try {
     // 1. Determine client subfolders to scan in storage bucket
+    const targetBuckets = Array.from(new Set([STORAGE_BUCKET, 'media', 'Clients-Bucket'].filter(Boolean)));
     const knownFolders = ['client-1', 'client-2', 'client-3', 'client-4', 'client-5'];
-    try {
-      const { data: rootItems } = await supabase.storage
-        .from(STORAGE_BUCKET)
-        .list('', { limit: 100 });
-      (rootItems || []).forEach((item) => {
-        if (item.id === null && item.name && !knownFolders.includes(item.name)) {
-          knownFolders.push(item.name);
-        }
-      });
-    } catch {
-      // Root listing may be restricted by RLS; fallback to known folders
+
+    for (const b of targetBuckets) {
+      try {
+        const { data: rootItems } = await supabase.storage.from(b).list('', { limit: 100 });
+        (rootItems || []).forEach((item) => {
+          if (item.id === null && item.name && !knownFolders.includes(item.name)) {
+            knownFolders.push(item.name);
+          }
+        });
+      } catch {
+        // Root listing may be restricted by RLS
+      }
     }
 
     // 2. Collect all actual existing files in storage across all client folders
     const existingBucketFiles = new Map(); // normalizedPath (lowercase) -> { fullPath, file }
-    await Promise.all(
-      knownFolders.map(async (folder) => {
-        try {
-          const { data: files } = await supabase.storage
-            .from(STORAGE_BUCKET)
-            .list(folder, { limit: 100 });
+    const scannedFolders = new Set();
 
-          (files || []).forEach((f) => {
-            if (f.id !== null && f.name) {
-              const fullPath = `${folder}/${f.name}`;
-              existingBucketFiles.set(fullPath.toLowerCase(), {
-                fullPath,
-                file: f,
-                folder,
+    for (const b of targetBuckets) {
+      await Promise.all(
+        knownFolders.map(async (folder) => {
+          try {
+            const { data: files } = await supabase.storage
+              .from(b)
+              .list(folder, { limit: 100 });
+
+            if (files && Array.isArray(files) && files.length > 0) {
+              scannedFolders.add(folder.toLowerCase());
+              files.forEach((f) => {
+                if (f.id !== null && f.name) {
+                  const fullPath = `${folder}/${f.name}`;
+                  existingBucketFiles.set(fullPath.toLowerCase(), {
+                    fullPath,
+                    file: f,
+                    folder,
+                    bucket: b,
+                  });
+                }
               });
             }
-          });
-        } catch {
-          // Folder may not exist in storage yet
-        }
-      })
-    );
+          } catch {
+            // Folder may not exist in this bucket
+          }
+        })
+      );
+    }
 
     // 3. Query all current rows in public.media
     const { data: mediaRows, error: mediaErr } = await supabase
@@ -192,16 +202,28 @@ export async function syncBucketWithMediaTable() {
       return null;
     }
 
+    // SAFETY GUARD: If no storage files could be discovered (e.g. storage error, network glitch, or wrong bucket name),
+    // NEVER delete database rows! Return existing rows with sanitized URLs.
+    if (existingBucketFiles.size === 0) {
+      console.warn('Storage bucket listing returned 0 files; skipping orphan deletion to preserve media rows.');
+      return mediaRows.map((r) => ({
+        ...r,
+        url: sanitizeMediaUrl(r.url),
+      }));
+    }
+
     // 4. SYNC DELETIONS: Remove orphan database rows whose files were deleted from storage bucket
     const validRows = [];
     const orphanRowIdsToDelete = [];
 
     for (const row of mediaRows) {
       const storagePath = extractStoragePath(row);
-      // If row references a file in storage (e.g. client-1/...)
+      // Only check deletion if row references a file in a folder that was successfully scanned
       if (storagePath && storagePath.includes('/')) {
+        const folderName = storagePath.split('/')[0].toLowerCase();
         const normalized = storagePath.toLowerCase();
-        if (!existingBucketFiles.has(normalized)) {
+
+        if (scannedFolders.has(folderName) && !existingBucketFiles.has(normalized)) {
           // File was deleted from the storage bucket -> Delete orphan database row
           orphanRowIdsToDelete.push(row.id);
           continue;
