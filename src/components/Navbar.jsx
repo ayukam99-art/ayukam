@@ -201,6 +201,17 @@ export default function Navbar() {
               Our Work
             </Link>
             <Link
+              to="/terms"
+              onClick={closeDrawer}
+              className={`${styles.navLink} ${
+                ['/terms', '/terms-and-conditions', '/terms-conditions', '/termsandconditions'].includes(location.pathname)
+                  ? styles.activeNavLink
+                  : ''
+              }`}
+            >
+              Terms &amp; Conditions
+            </Link>
+            <Link
               to="/contact"
               onClick={closeDrawer}
               className={`${styles.navLink} ${
@@ -277,6 +288,17 @@ export default function Navbar() {
             }`}
           >
             Our Work
+          </Link>
+          <Link
+            to="/terms"
+            onClick={closeDrawer}
+            className={`${styles.mobileNavLink} ${
+              ['/terms', '/terms-and-conditions', '/terms-conditions', '/termsandconditions'].includes(location.pathname)
+                ? styles.mobileActive
+                : ''
+            }`}
+          >
+            Terms &amp; Conditions
           </Link>
           <Link
             to="/contact"
