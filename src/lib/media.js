@@ -58,13 +58,15 @@ export async function saveMediaToSupabase({
     throw new Error('Supabase database is not connected.');
   }
 
+  const cleanUrl = url ? encodeURI(decodeURI(url.trim())) : '';
+
   const { data, error } = await supabase
     .from('media')
     .insert([
       {
         title: title.trim(),
         description: description.trim(),
-        url: url.trim(),
+        url: cleanUrl,
         public_id: publicId,
         media_type: mediaType,
         category: category || 'general',

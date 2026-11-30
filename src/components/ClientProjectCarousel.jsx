@@ -24,12 +24,18 @@ export default function ClientProjectCarousel({
   const [isHovered, setIsHovered] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
+  const [failedIds, setFailedIds] = useState(() => new Set());
   const videoRef = useRef(null);
 
+  // Filter out any broken or empty assets so blank slides NEVER appear
+  const validAssets = (assets || []).filter(
+    (a) => a && a.url && typeof a.url === 'string' && a.url.trim().length > 0 && !failedIds.has(a.id)
+  );
+
   // Normalize index if assets change
-  const totalSlides = assets.length;
+  const totalSlides = validAssets.length;
   const safeIndex = totalSlides > 0 ? ((currentIndex % totalSlides) + totalSlides) % totalSlides : 0;
-  const currentAsset = assets[safeIndex];
+  const currentAsset = validAssets[safeIndex];
 
   const handleNext = useCallback(() => {
     if (totalSlides <= 1) return;
@@ -87,7 +93,7 @@ export default function ClientProjectCarousel({
     }
   };
 
-  if (!assets || assets.length === 0) {
+  if (!validAssets || validAssets.length === 0) {
     return null;
   }
 
@@ -161,6 +167,10 @@ export default function ClientProjectCarousel({
                 alt={currentAsset.title || `${clientTitle} Screenshot`}
                 loading="lazy"
                 className={styles.mediaImg}
+                onError={() => {
+                  console.warn('Image failed to load, removing from carousel:', currentAsset.url);
+                  setFailedIds((prev) => new Set([...prev, currentAsset.id]));
+                }}
               />
               <div className={styles.imageOverlayGradient} />
             </div>
@@ -230,7 +240,7 @@ export default function ClientProjectCarousel({
 
             {totalSlides > 1 && (
               <div className={styles.dotsTrack} role="tablist" aria-label="Slide indicators">
-                {assets.map((item, idx) => (
+                {validAssets.map((item, idx) => (
                   <button
                     key={item.id || idx}
                     type="button"
@@ -254,7 +264,7 @@ export default function ClientProjectCarousel({
       {/* Displays all photos/videos for this client folder at a glance */}
       {totalSlides > 1 && (
         <div className={styles.thumbStrip}>
-          {assets.map((item, idx) => {
+          {validAssets.map((item, idx) => {
             const isActive = idx === safeIndex;
             return (
               <button
@@ -274,6 +284,9 @@ export default function ClientProjectCarousel({
                     alt={`Thumbnail ${idx + 1}`}
                     className={styles.thumbImg}
                     loading="lazy"
+                    onError={() => {
+                      setFailedIds((prev) => new Set([...prev, item.id]));
+                    }}
                   />
                 )}
                 {isActive && <div className={styles.thumbActiveBadge} />}

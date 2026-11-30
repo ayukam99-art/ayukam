@@ -46,8 +46,65 @@ export function extractMediaTitle(publicId, fallbackName = '') {
 }
 
 /**
+ * Sanitize and properly encode a media URL so spaces and special characters never trigger HTTP 400.
+ */
+export function sanitizeMediaUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  try {
+    // Decode first to avoid double encoding (%20 -> space), then encode spaces properly
+    return encodeURI(decodeURI(trimmed));
+  } catch {
+    return trimmed.replace(/\s+/g, '%20');
+  }
+}
+
+/**
+ * Extract clean, normalized storage path from a media row or URL.
+ * e.g. 'client-1/Dashboard.jpeg' or 'client-1/Sessions Monitoring.jpeg'
+ */
+export function extractStoragePath(item) {
+  if (!item) return '';
+  const rawId = typeof item === 'string' ? item : item.public_id || item.publicId || '';
+  const rawUrl = typeof item === 'object' ? item.url || '' : '';
+
+  // 1. Try public_id if it's already a relative storage path (e.g. 'client-1/file.jpg')
+  if (rawId && typeof rawId === 'string' && !rawId.startsWith('http')) {
+    try {
+      return decodeURIComponent(rawId.trim()).replace(/^\/+/, '');
+    } catch {
+      return rawId.trim().replace(/^\/+/, '');
+    }
+  }
+
+  // 2. Extract from full URL (e.g. Supabase storage public URL)
+  const candidateUrl = rawUrl || (rawId.startsWith('http') ? rawId : '');
+  if (candidateUrl) {
+    try {
+      const decoded = decodeURIComponent(candidateUrl);
+      // Format: .../storage/v1/object/public/<bucket>/<path>
+      const match = decoded.match(/\/storage\/v1\/object\/public\/[^/]+\/(.+)$/i);
+      if (match && match[1]) {
+        // Strip query params if any
+        return match[1].split('?')[0].replace(/^\/+/, '');
+      }
+      // Fallback matching client-X/filename
+      const clientMatch = decoded.match(/(client-[^/?#]+\/[^/?#]+)/i);
+      if (clientMatch && clientMatch[1]) {
+        return clientMatch[1];
+      }
+    } catch {
+      // Fallback if decode fails
+    }
+  }
+
+  return '';
+}
+
+/**
  * Extract client folder key from public_id, url, or category
- * Matches: 'ayukam clients/client-1/...', 'client-1/...', 'client-2', or category 'client-1'
+ * Matches: 'client-1/...', 'client-2', or category 'client-1'
  */
 export function extractClientFolder(item) {
   const textToCheck = `${item.category || ''} ${item.public_id || ''} ${item.publicId || ''} ${item.url || ''}`.toLowerCase();
@@ -76,48 +133,52 @@ const STORAGE_BUCKET = import.meta.env.VITE_SUPABASE_STORAGE_BUCKET || 'media';
 
 /**
  * Reconcile Supabase Storage bucket files with the public.media database table.
- * - Deletes orphan database rows if a file was deleted from the bucket.
- * - Automatically registers any new files found in the bucket into the database.
+ * - Detects and deletes orphan database rows if a file was deleted from the storage bucket.
+ * - Sanitizes all media URLs to prevent HTTP 400 blank slide errors.
  * 
- * @returns {Promise<Array>} List of verified media rows
+ * @returns {Promise<Array>} List of verified, active media rows
  */
 export async function syncBucketWithMediaTable() {
   if (!isSupabaseConfigured || !supabase) return null;
 
   try {
-    // 1. Discover all client subfolders in the bucket
-    const { data: rootItems, error: rootErr } = await supabase.storage
-      .from(STORAGE_BUCKET)
-      .list('', { limit: 100 });
-
-    if (rootErr) {
-      console.warn('Storage list error:', rootErr.message);
-      return null;
+    // 1. Determine client subfolders to scan in storage bucket
+    const knownFolders = ['client-1', 'client-2', 'client-3', 'client-4', 'client-5'];
+    try {
+      const { data: rootItems } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .list('', { limit: 100 });
+      (rootItems || []).forEach((item) => {
+        if (item.id === null && item.name && !knownFolders.includes(item.name)) {
+          knownFolders.push(item.name);
+        }
+      });
+    } catch {
+      // Root listing may be restricted by RLS; fallback to known folders
     }
 
-    const subfolders = (rootItems || [])
-      .filter((item) => item.id === null)
-      .map((f) => f.name);
-
-    // Always include client-1 if not explicitly listed as a folder
-    if (!subfolders.includes('client-1')) {
-      subfolders.push('client-1');
-    }
-
-    // 2. Collect all actual files present across all client folders
-    const existingBucketFiles = new Map(); // fullPath -> file
+    // 2. Collect all actual existing files in storage across all client folders
+    const existingBucketFiles = new Map(); // normalizedPath (lowercase) -> { fullPath, file }
     await Promise.all(
-      subfolders.map(async (folder) => {
-        const { data: files } = await supabase.storage
-          .from(STORAGE_BUCKET)
-          .list(folder, { limit: 100 });
+      knownFolders.map(async (folder) => {
+        try {
+          const { data: files } = await supabase.storage
+            .from(STORAGE_BUCKET)
+            .list(folder, { limit: 100 });
 
-        (files || []).forEach((f) => {
-          if (f.id !== null) {
-            const fullPath = `${folder}/${f.name}`;
-            existingBucketFiles.set(fullPath, f);
-          }
-        });
+          (files || []).forEach((f) => {
+            if (f.id !== null && f.name) {
+              const fullPath = `${folder}/${f.name}`;
+              existingBucketFiles.set(fullPath.toLowerCase(), {
+                fullPath,
+                file: f,
+                folder,
+              });
+            }
+          });
+        } catch {
+          // Folder may not exist in storage yet
+        }
       })
     );
 
@@ -131,50 +192,35 @@ export async function syncBucketWithMediaTable() {
       return null;
     }
 
-    // 4. Detect and delete orphan rows (files deleted from the bucket)
+    // 4. SYNC DELETIONS: Remove orphan database rows whose files were deleted from storage bucket
     const validRows = [];
+    const orphanRowIdsToDelete = [];
+
     for (const row of mediaRows) {
-      const publicId = row.public_id;
-      // If the row references a bucket path like 'client-1/filename.jpg'
-      if (publicId && publicId.includes('/') && !publicId.startsWith('http')) {
-        if (!existingBucketFiles.has(publicId)) {
+      const storagePath = extractStoragePath(row);
+      // If row references a file in storage (e.g. client-1/...)
+      if (storagePath && storagePath.includes('/')) {
+        const normalized = storagePath.toLowerCase();
+        if (!existingBucketFiles.has(normalized)) {
           // File was deleted from the storage bucket -> Delete orphan database row
-          supabase.from('media').delete().eq('id', row.id).then();
+          orphanRowIdsToDelete.push(row.id);
           continue;
         }
+      }
+      // Ensure row URL is properly encoded
+      if (row.url) {
+        row.url = sanitizeMediaUrl(row.url);
       }
       validRows.push(row);
     }
 
-    // 5. Auto-register any new bucket files not yet in the database
-    const registeredPaths = new Set(validRows.map((r) => r.public_id));
-    for (const [fullPath, fileObj] of existingBucketFiles.entries()) {
-      if (!registeredPaths.has(fullPath)) {
-        const folder = fullPath.split('/')[0];
-        const rawName = fullPath.split('/').pop().replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
-        const title = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-        const isVideo = fileObj.metadata?.mimetype?.startsWith('video/') || fullPath.endsWith('.mp4');
-        const { data: urlData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(fullPath);
-        const publicUrl = urlData?.publicUrl || '';
-
-        const { data: inserted } = await supabase
-          .from('media')
-          .insert([
-            {
-              title,
-              description: `Uploaded directly to ${folder} storage bucket`,
-              url: publicUrl,
-              public_id: fullPath,
-              media_type: isVideo ? 'video' : 'image',
-              category: folder,
-            },
-          ])
-          .select();
-
-        if (inserted?.[0]) {
-          validRows.push(inserted[0]);
-        }
-      }
+    // Delete orphan rows from database if any were found
+    if (orphanRowIdsToDelete.length > 0) {
+      console.log('Cleaning up orphan media rows:', orphanRowIdsToDelete);
+      await supabase
+        .from('media')
+        .delete()
+        .in('id', orphanRowIdsToDelete);
     }
 
     return validRows;
@@ -209,10 +255,13 @@ export async function analyzeAndFetchClientAssets() {
 
       rows.forEach((row) => {
         const clientFolder = extractClientFolder(row);
-        const key = row.public_id || row.url;
+        const safeUrl = sanitizeMediaUrl(row.url);
+        if (!safeUrl) return; // Skip broken rows with no URL
+
+        const key = String(row.id) || row.public_id || safeUrl;
         assetMap.set(key, {
           id: String(row.id),
-          url: row.url,
+          url: safeUrl,
           public_id: row.public_id || '',
           media_type: row.media_type || 'image',
           title: row.title || extractMediaTitle(row.public_id, row.url),
