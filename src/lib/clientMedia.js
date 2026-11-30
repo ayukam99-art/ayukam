@@ -72,6 +72,118 @@ export function extractClientFolder(item) {
   return 'client-1';
 }
 
+const STORAGE_BUCKET = import.meta.env.VITE_SUPABASE_STORAGE_BUCKET || 'media';
+
+/**
+ * Reconcile Supabase Storage bucket files with the public.media database table.
+ * - Deletes orphan database rows if a file was deleted from the bucket.
+ * - Automatically registers any new files found in the bucket into the database.
+ * 
+ * @returns {Promise<Array>} List of verified media rows
+ */
+export async function syncBucketWithMediaTable() {
+  if (!isSupabaseConfigured || !supabase) return null;
+
+  try {
+    // 1. Discover all client subfolders in the bucket
+    const { data: rootItems, error: rootErr } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .list('', { limit: 100 });
+
+    if (rootErr) {
+      console.warn('Storage list error:', rootErr.message);
+      return null;
+    }
+
+    const subfolders = (rootItems || [])
+      .filter((item) => item.id === null)
+      .map((f) => f.name);
+
+    // Always include client-1 if not explicitly listed as a folder
+    if (!subfolders.includes('client-1')) {
+      subfolders.push('client-1');
+    }
+
+    // 2. Collect all actual files present across all client folders
+    const existingBucketFiles = new Map(); // fullPath -> file
+    await Promise.all(
+      subfolders.map(async (folder) => {
+        const { data: files } = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .list(folder, { limit: 100 });
+
+        (files || []).forEach((f) => {
+          if (f.id !== null) {
+            const fullPath = `${folder}/${f.name}`;
+            existingBucketFiles.set(fullPath, f);
+          }
+        });
+      })
+    );
+
+    // 3. Query all current rows in public.media
+    const { data: mediaRows, error: mediaErr } = await supabase
+      .from('media')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (mediaErr || !Array.isArray(mediaRows)) {
+      return null;
+    }
+
+    // 4. Detect and delete orphan rows (files deleted from the bucket)
+    const validRows = [];
+    for (const row of mediaRows) {
+      const publicId = row.public_id;
+      // If the row references a bucket path like 'client-1/filename.jpg'
+      if (publicId && publicId.includes('/') && !publicId.startsWith('http')) {
+        if (!existingBucketFiles.has(publicId)) {
+          // File was deleted from the storage bucket -> Delete orphan database row
+          supabase.from('media').delete().eq('id', row.id).then();
+          continue;
+        }
+      }
+      validRows.push(row);
+    }
+
+    // 5. Auto-register any new bucket files not yet in the database
+    const registeredPaths = new Set(validRows.map((r) => r.public_id));
+    for (const [fullPath, fileObj] of existingBucketFiles.entries()) {
+      if (!registeredPaths.has(fullPath)) {
+        const folder = fullPath.split('/')[0];
+        const rawName = fullPath.split('/').pop().replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        const title = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+        const isVideo = fileObj.metadata?.mimetype?.startsWith('video/') || fullPath.endsWith('.mp4');
+        const { data: urlData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(fullPath);
+        const publicUrl = urlData?.publicUrl || '';
+
+        const { data: inserted } = await supabase
+          .from('media')
+          .insert([
+            {
+              title,
+              description: `Uploaded directly to ${folder} storage bucket`,
+              url: publicUrl,
+              public_id: fullPath,
+              media_type: isVideo ? 'video' : 'image',
+              category: folder,
+            },
+          ])
+          .select();
+
+        if (inserted?.[0]) {
+          validRows.push(inserted[0]);
+        }
+      }
+    }
+
+    return validRows;
+  } catch (err) {
+    console.warn('Bucket reconciliation error:', err);
+    return null;
+  }
+}
+
 /**
  * Scan client assets from Supabase media table.
  * Dynamically discovers which client folders (e.g. client-1, client-2) have assets.
@@ -81,31 +193,35 @@ export function extractClientFolder(item) {
 export async function analyzeAndFetchClientAssets() {
   const assetMap = new Map();
 
-  // Fetch from Supabase media table (single fast, authoritative query)
+  // Fetch from Supabase with automatic Bucket <-> Media Table synchronization
   if (isSupabaseConfigured && supabase) {
     try {
-      const { data, error } = await supabase
-        .from('media')
-        .select('*')
-        .order('id', { ascending: true });
+      let rows = await syncBucketWithMediaTable();
 
-      if (!error && Array.isArray(data)) {
-        data.forEach((row) => {
-          const clientFolder = extractClientFolder(row);
-          const key = row.public_id || row.url;
-          assetMap.set(key, {
-            id: String(row.id),
-            url: row.url,
-            public_id: row.public_id || '',
-            media_type: row.media_type || 'image',
-            title: row.title || extractMediaTitle(row.public_id, row.url),
-            clientFolder,
-            category: clientFolder,
-            source: 'supabase',
-            created_at: row.created_at,
-          });
-        });
+      // Fallback query if bucket sync was unavailable
+      if (!rows) {
+        const { data } = await supabase
+          .from('media')
+          .select('*')
+          .order('id', { ascending: true });
+        rows = data || [];
       }
+
+      rows.forEach((row) => {
+        const clientFolder = extractClientFolder(row);
+        const key = row.public_id || row.url;
+        assetMap.set(key, {
+          id: String(row.id),
+          url: row.url,
+          public_id: row.public_id || '',
+          media_type: row.media_type || 'image',
+          title: row.title || extractMediaTitle(row.public_id, row.url),
+          clientFolder,
+          category: clientFolder,
+          source: 'supabase',
+          created_at: row.created_at,
+        });
+      });
     } catch (err) {
       console.warn('Could not query Supabase media:', err);
     }

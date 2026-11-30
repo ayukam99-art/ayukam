@@ -123,3 +123,30 @@ create policy "Public Delete from Media Bucket"
   on storage.objects for delete
   to anon, authenticated
   using (bucket_id = 'media');
+
+-- ------------------------------------------------------------------------------
+-- 6. AUTOMATIC TRIGGER: SYNC STORAGE BUCKET DELETIONS TO MEDIA TABLE
+-- ------------------------------------------------------------------------------
+-- Whenever an image/video is deleted from Supabase Storage (e.g. from the dashboard),
+-- automatically delete the corresponding row from public.media!
+
+create or replace function public.handle_storage_object_deleted()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  -- old.name contains the relative path inside the bucket, e.g. 'client-1/filename.jpg'
+  delete from public.media
+  where public_id = old.name
+     or url like '%' || old.name;
+  return old;
+end;
+$$;
+
+drop trigger if exists on_storage_object_deleted on storage.objects;
+
+create trigger on_storage_object_deleted
+  after delete on storage.objects
+  for each row
+  execute function public.handle_storage_object_deleted();
