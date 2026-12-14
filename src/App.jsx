@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollController from './components/ScrollController';
+import MetaPixelTracker from './components/MetaPixelTracker';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import Contact from './pages/Contact';
@@ -17,6 +18,7 @@ export default function App() {
       <div className="appLayout">
         <ScrollToTop />
         <ScrollController />
+        <MetaPixelTracker />
         <Navbar />
         <main className="mainContent">
           <Routes>

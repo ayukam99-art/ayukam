@@ -1,6 +1,7 @@
 -- ==============================================================================
 -- AYUKAM Digital - Supabase Schema Setup
--- Run this complete script in your Supabase Dashboard -> SQL Editor
+-- Run this complete script once in Supabase Dashboard -> SQL Editor
+-- (Safe to re-run: idempotent tables, indexes, RLS policies, bucket & triggers)
 -- ==============================================================================
 
 -- ------------------------------------------------------------------------------
@@ -26,9 +27,19 @@ create table if not exists public.media (
   url text not null,
   public_id text default '',
   media_type text not null default 'image', -- 'image' or 'video'
-  category text default 'general', -- e.g. 'hospitality', 'retail', 'services', 'portfolio', 'general'
+  category text default 'general',        -- e.g. 'client-1', 'client-2'
   featured boolean default false
 );
+
+-- Performance indexes for ordering and folder lookups
+create index if not exists idx_reviews_created_at
+  on public.reviews (created_at desc);
+
+create index if not exists idx_media_category_id
+  on public.media (category, id asc);
+
+create index if not exists idx_media_public_id
+  on public.media (public_id);
 
 -- ------------------------------------------------------------------------------
 -- 3. GRANT PERMISSIONS (Fixes 'permission denied' for anon / public users)
@@ -88,7 +99,8 @@ create policy "Allow public update on media"
   on public.media
   for update
   to anon, authenticated
-  using (true);
+  using (true)
+  with check (true);
 
 -- ------------------------------------------------------------------------------
 -- 5. SUPABASE STORAGE BUCKET & STORAGE POLICIES
@@ -117,7 +129,8 @@ create policy "Public Upload to Media Bucket"
 create policy "Public Update to Media Bucket"
   on storage.objects for update
   to anon, authenticated
-  using (bucket_id = 'media');
+  using (bucket_id = 'media')
+  with check (bucket_id = 'media');
 
 create policy "Public Delete from Media Bucket"
   on storage.objects for delete
@@ -127,26 +140,159 @@ create policy "Public Delete from Media Bucket"
 -- ------------------------------------------------------------------------------
 -- 6. AUTOMATIC TRIGGER: SYNC STORAGE BUCKET DELETIONS TO MEDIA TABLE
 -- ------------------------------------------------------------------------------
--- Whenever an image/video is deleted from Supabase Storage (e.g. from the dashboard),
--- automatically delete the corresponding row from public.media!
+-- Whenever an image/video is deleted from the 'media' Storage bucket,
+-- automatically delete its corresponding row from public.media
+-- (supports filenames with spaces / %20 URLs and manual URL-only rows).
 
-create or replace function public.handle_storage_object_deleted()
+create schema if not exists private;
+
+drop trigger if exists on_storage_object_deleted on storage.objects;
+drop function if exists public.handle_storage_object_deleted();
+
+create or replace function private.handle_storage_object_deleted()
 returns trigger
 language plpgsql
 security definer
+set search_path = ''
 as $$
 begin
-  -- old.name contains the relative path inside the bucket, e.g. 'client-1/filename.jpg'
-  delete from public.media
-  where public_id = old.name
-     or url like '%' || old.name;
+  -- old.name contains the relative path inside the bucket, e.g. 'client-1/Sessions Monitoring.jpeg'
+  if old.bucket_id = 'media' then
+    delete from public.media
+    where public_id = old.name
+       or public_id = (old.bucket_id || '/' || old.name)
+       or replace(replace(replace(replace(replace(replace(public_id, '%20', ' '), '%23', '#'), '%3F', '?'), '%26', '&'), '%2B', '+'), '%25', '%') = old.name
+       or split_part(
+            split_part(
+              replace(replace(replace(replace(replace(replace(public_id, '%20', ' '), '%23', '#'), '%3F', '?'), '%26', '&'), '%2B', '+'), '%25', '%'),
+              '/storage/v1/object/public/' || old.bucket_id || '/',
+              2
+            ),
+            '?',
+            1
+          ) = old.name
+       or split_part(
+            split_part(
+              replace(replace(replace(replace(replace(replace(url, '%20', ' '), '%23', '#'), '%3F', '?'), '%26', '&'), '%2B', '+'), '%25', '%'),
+              '/storage/v1/object/public/' || old.bucket_id || '/',
+              2
+            ),
+            '?',
+            1
+          ) = old.name;
+  end if;
   return old;
 end;
 $$;
 
-drop trigger if exists on_storage_object_deleted on storage.objects;
-
 create trigger on_storage_object_deleted
   after delete on storage.objects
   for each row
-  execute function public.handle_storage_object_deleted();
+  execute function private.handle_storage_object_deleted();
+
+-- ------------------------------------------------------------------------------
+-- 7. AUTO-RESTORE ROWS FROM STORAGE BUCKET (Safe & Idempotent)
+-- ------------------------------------------------------------------------------
+-- Automatically recreates missing public.media rows from files already stored
+-- in the 'media' Storage bucket (skips duplicates and hidden files).
+-- Replace https://ppghcftuauqytvuluajl.supabase.co below only if switching projects.
+
+insert into public.media (
+  title,
+  description,
+  url,
+  public_id,
+  media_type,
+  category,
+  featured
+)
+select
+  initcap(
+    trim(
+      regexp_replace(
+        regexp_replace(
+          regexp_replace(o.name, '^.*/', ''),
+          '\.[^.]+$',
+          ''
+        ),
+        '[-_]+',
+        ' ',
+        'g'
+      )
+    )
+  ) as title,
+
+  'Client software asset synced from '
+    || coalesce(
+         substring(lower(o.name) from '(client-[0-9]+)'),
+         case
+           when position('/' in o.name) > 0 then lower(split_part(o.name, '/', 1))
+           else 'client-1'
+         end
+       )
+    || ' storage bucket' as description,
+
+  'https://ppghcftuauqytvuluajl.supabase.co/storage/v1/object/public/'
+    || o.bucket_id
+    || '/'
+    || replace(
+         replace(
+           replace(
+             replace(
+               replace(
+                 replace(o.name, '%', '%25'),
+                 ' ', '%20'
+               ),
+               '#', '%23'
+             ),
+             '?', '%3F'
+           ),
+           '&', '%26'
+         ),
+         '+', '%2B'
+       ) as url,
+
+  o.name as public_id,
+
+  case
+    when coalesce(o.metadata->>'mimetype', '') ilike 'video/%'
+      or o.name ~* '\.(mp4|webm|mov|m4v|ogg)$'
+    then 'video'
+    else 'image'
+  end as media_type,
+
+  coalesce(
+    substring(lower(o.name) from '(client-[0-9]+)'),
+    case
+      when position('/' in o.name) > 0 then lower(split_part(o.name, '/', 1))
+      else 'client-1'
+    end
+  ) as category,
+
+  false as featured
+from storage.objects o
+where o.bucket_id = 'media'
+  and right(o.name, 1) <> '/'
+  and regexp_replace(o.name, '^.*/', '') not like '.%'
+  and (
+    coalesce(o.metadata->>'mimetype', '') ilike 'image/%'
+    or coalesce(o.metadata->>'mimetype', '') ilike 'video/%'
+    or o.name ~* '\.(jpe?g|png|webp|gif|svg|avif|mp4|webm|mov|m4v|ogg)$'
+  )
+  and not exists (
+    select 1
+    from public.media m
+    where m.public_id = o.name
+       or m.public_id = (o.bucket_id || '/' || o.name)
+       or replace(replace(replace(replace(replace(replace(m.public_id, '%20', ' '), '%23', '#'), '%3F', '?'), '%26', '&'), '%2B', '+'), '%25', '%') = o.name
+       or split_part(
+            split_part(
+              replace(replace(replace(replace(replace(replace(m.url, '%20', ' '), '%23', '#'), '%3F', '?'), '%26', '&'), '%2B', '+'), '%25', '%'),
+              '/storage/v1/object/public/' || o.bucket_id || '/',
+              2
+            ),
+            '?',
+            1
+          ) = o.name
+  )
+order by o.created_at asc, o.name asc;

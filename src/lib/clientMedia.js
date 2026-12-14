@@ -198,7 +198,12 @@ export async function syncBucketWithMediaTable() {
       .select('*')
       .order('id', { ascending: true });
 
-    if (mediaErr || !Array.isArray(mediaRows)) {
+    if (mediaErr || !Array.isArray(mediaRows) || (mediaRows.length === 0 && existingBucketFiles.size > 0)) {
+      // If the media table was dropped, emptied, or temporarily unreachable,
+      // serve valid image/video assets directly from Storage so the gallery stays live.
+      if (existingBucketFiles.size > 0) {
+        return buildFallbackAssetsFromStorage(existingBucketFiles);
+      }
       return null;
     }
 
@@ -253,6 +258,48 @@ export async function syncBucketWithMediaTable() {
 }
 
 /**
+ * Build read-only asset objects directly from discovered Storage files
+ * when the public.media database table is missing or unavailable.
+ */
+function buildFallbackAssetsFromStorage(existingBucketFiles) {
+  const fallbackRows = [];
+  const sortedEntries = Array.from(existingBucketFiles.values()).sort((a, b) => {
+    const tA = a.file?.created_at ? new Date(a.file.created_at).getTime() : 0;
+    const tB = b.file?.created_at ? new Date(b.file.created_at).getTime() : 0;
+    if (tA !== tB) return tA - tB;
+    return a.fullPath.localeCompare(b.fullPath);
+  });
+
+  let idx = 1;
+  for (const { fullPath, file, folder, bucket } of sortedEntries) {
+    const fileName = fullPath.split('/').pop() || '';
+    if (!fileName || fileName.startsWith('.')) continue;
+
+    const mime = file?.metadata?.mimetype || '';
+    const isVideo = mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogg)$/i.test(fileName);
+    const isImage = mime.startsWith('image/') || /\.(jpe?g|png|webp|gif|svg|avif)$/i.test(fileName);
+    if (!isVideo && !isImage) continue;
+
+    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(fullPath);
+    const publicUrl = sanitizeMediaUrl(urlData?.publicUrl || '');
+    if (!publicUrl) continue;
+
+    fallbackRows.push({
+      id: `storage-${idx++}`,
+      url: publicUrl,
+      public_id: fullPath,
+      media_type: isVideo ? 'video' : 'image',
+      title: extractMediaTitle(fullPath),
+      category: folder,
+      source: 'storage-fallback',
+      created_at: file?.created_at || null,
+    });
+  }
+
+  return fallbackRows.length > 0 ? fallbackRows : null;
+}
+
+/**
  * Scan client assets from Supabase media table.
  * Dynamically discovers which client folders (e.g. client-1, client-2) have assets.
  * 
@@ -289,7 +336,7 @@ export async function analyzeAndFetchClientAssets() {
           title: row.title || extractMediaTitle(row.public_id, row.url),
           clientFolder,
           category: clientFolder,
-          source: 'supabase',
+          source: row.source || 'supabase',
           created_at: row.created_at,
         });
       });
